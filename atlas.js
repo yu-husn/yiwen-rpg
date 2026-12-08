@@ -1,0 +1,12 @@
+(function(root){
+  'use strict';
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function image(entry,large=false){const a=root.GAME_MAP_ART?.[entry.artGroup]?.[entry.art];return a?`<img src="${a.data}" width="${a.width}" height="${a.height}" alt="${esc(entry.name)}" decoding="async" ${large?'':'loading="lazy"'}>`:'';}
+  function markup(model,filter='current'){
+    const all=model.content.atlas.entries,visible=filter==='all'?all:all.filter(e=>e.chapter===model.chapter.id);
+    const unlocked=all.filter(e=>model.atlasUnlocked(e.id));
+    return `<div class="atlas-summary"><strong>已觀察 ${model.atlasViewed.length} / ${all.length}</strong><span>已抵達 ${unlocked.length} 種見聞</span></div><div class="atlas-filters" role="group" aria-label="圖鑑範圍"><button class="button ${filter==='current'?'primary':'secondary'}" data-atlas-filter="current" aria-pressed="${filter==='current'}">本關見聞</button><button class="button ${filter==='all'?'primary':'secondary'}" data-atlas-filter="all" aria-pressed="${filter==='all'}">全部圖鑑</button></div><p class="note">點選圖片，對照原文特徵與能力。圖鑑可自由查看，守護者可直接挑戰。</p><div class="atlas-grid">${visible.map(e=>{const open=model.atlasUnlocked(e.id),seen=model.atlasViewed.includes(e.id),order=model.content.chapters.findIndex(c=>c.id===e.chapter)+1;return `<button class="atlas-card ${open?'':'locked'}" data-atlas-entry="${e.id}" ${open?'':'disabled'}><span class="atlas-category">${esc(e.category)}</span><span class="atlas-picture">${open?image(e):'<span class="atlas-lock" aria-hidden="true">？</span>'}</span><strong>${esc(e.name)}</strong><span class="atlas-status">${open?(seen?'已觀察':'點選發現'):`第 ${order} 關開放`}</span></button>`;}).join('')}</div>`;
+  }
+  function detail(model,entry){const c=entry.chapter==='P00'?model.content.prologue:model.content.chapters.find(c=>c.id===entry.chapter);return `<div class="atlas-detail"><figure>${image(entry,true)}<figcaption>${esc(entry.category)} · 已觀察</figcaption></figure><div><h3>原文摘錄</h3>${entry.quotes.map(q=>`<blockquote>${esc(q)}</blockquote>`).join('')}<h3>形貌與線索</h3><p>${esc(entry.features)}</p><h3>故事中的表現</h3><p>${esc(entry.ability)}</p></div></div><div class="atlas-source"><strong>${esc(root.GameRules.passageSource(c))}</strong><span>${esc(c.source.literary_source)}</span></div><p class="note atlas-art-note"><b>圖像與原文的界線：</b>${esc(entry.artNote)}</p>`;}
+  const api={markup,detail};root.GameAtlas=api;if(typeof module!=='undefined')module.exports=api;
+})(globalThis);

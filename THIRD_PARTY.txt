@@ -1,0 +1,9 @@
+Phaser 3.90.0
+https://www.phaser.io/download/release/v3.90.0
+Source: https://github.com/phaserjs/phaser/tree/v3.90.0
+Engine original license notices retained in vendor/phaser-3.90.0.min.js.
+Local SVG illustration and gameplay code are authored for this project.
+
+Male protagonist illustrations: built-in image_gen generation based on user-provided visual references. See assets/characters/男主角造型設定與提示詞.json for prompts and reference roles.
+
+Female protagonist illustrations: built-in image_gen based on user-provided references. See assets/characters/女主角造型設定與提示詞.json.

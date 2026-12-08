@@ -1,0 +1,1 @@
+window.GAME_QUESTION_ART={"G05":{"file":"assets/creatures/papercut-v1/麒麟_立體紙雕_麇身牛尾鹿蹄馬背_透明_v1.png","title":"麒麟全身參考圖","alt":"米白與淡金配色的麒麟全身參考圖","caption":"對照圖片，回到選文核對資料卡。","note":"插圖為美術參考，作答以選文描述為準。","width":1217,"height":1292,"sha256":"caedc6cf7bfc5d7a77f5804c587a421e773559247cce4b4bef9553d8ff10c756","src":"assets/media/caedc6cf7bfc5d7a77f5.png"}};

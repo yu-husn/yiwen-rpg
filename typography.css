@@ -1,0 +1,138 @@
+/* Readable bold type is the default in both map and 3D interfaces. */
+:root{
+  --serif:var(--sans);
+  --muted:#52634e;
+  --type-body:20px;
+  --type-reading:24px;
+  --type-question:24px;
+  --type-option:20px;
+  --type-action:18px;
+  --type-small:16px;
+  --type-label:15px;
+}
+body.big-text{
+  --type-body:23px;
+  --type-reading:28px;
+  --type-question:28px;
+  --type-option:24px;
+  --type-action:20px;
+  --type-small:18px;
+}
+body,button,input{font-weight:700}
+body{font-size:var(--type-body)}
+.brand,.brand span,.edition,.card-top h2,.chapter-cluster strong,.modal-head h2,
+.speech,.reading-text,.result-mark,.evidence,.journal-row .order,.ending-title,
+.ending-score strong,.interact kbd,.s3d-objective h2,.s3d-panel h2,
+.s3d-reading,.s3d-question,.s3d-result{
+  font-family:var(--sans);font-weight:700;
+}
+.brand{font-size:32px}.brand span{font-size:var(--type-label)}
+.edition,.eyebrow,.hero-meta,.hero-foot,.form-note,.landing-bottom,.landing-caption,.hybrid-badge{
+  font-size:var(--type-label);font-weight:700;line-height:1.8;
+}
+.hero-copy h1{font-weight:800}
+.hero-intro{font-size:22px;font-weight:700;line-height:1.9}
+.hero-meta{font-size:17px;letter-spacing:.04em}
+.card-top h2{font-size:28px}
+.field-label,.gender-option{font-size:18px;font-weight:700;letter-spacing:.04em}
+.field-label span,#player-name::placeholder{font-size:var(--type-label)}
+#player-name{font-size:22px;font-weight:700}
+.button,.modal-actions .button,.setting-row button,.s3d button{
+  font-size:var(--type-action);font-weight:700;line-height:1.6;min-height:48px;
+}
+#continue-game,.text-button,.item-card button,.journal-row button{font-size:var(--type-small);font-weight:700;min-height:44px}
+.game-header{height:90px}.player-cluster strong{font-size:19px}
+.player-cluster span,.chapter-cluster span{font-size:14px;font-weight:700}
+.chapter-cluster{min-width:0}.chapter-cluster strong{font-size:25px}
+.quest-chip div>span{font-size:14px;font-weight:700}
+.quest-chip strong{font-size:17px;font-weight:700;line-height:1.65}
+.game-footer{min-height:98px}
+.vitals{font-size:16px;font-weight:700;gap:5px}
+.vitals #hud-focus{font-size:19px}.vitals #hud-progress{font-size:14px}
+#hud-score{font-size:16px;font-weight:700}
+.interact{font-size:18px}.interact kbd{font-size:15px}
+.tool-button{font-size:15px;font-weight:700;min-width:60px;min-height:58px}
+.controls-tip{font-size:13px;font-weight:700;bottom:105px}
+.chapter-stamp{font-size:17px;font-weight:700}
+.modal{width:min(960px,100%)}
+.modal-head h2{font-size:28px}.modal-head .eyebrow{font-size:14px}
+.modal-body,.big-text .modal-body,.s3d-panel-body{
+  font-size:var(--type-body);font-weight:700;line-height:1.85;overflow-wrap:anywhere;
+}
+.modal-body h3{font-size:22px}
+.speech{font-size:var(--type-reading);line-height:1.95}
+.reading-text,.big-text .reading-text,.s3d-reading{font-size:var(--type-reading);line-height:2}
+.question-text,.big-text .question-text,.s3d-question{font-size:var(--type-question);font-weight:700;line-height:1.8}
+.answer-option,.big-text .answer-option,.s3d-answers button{
+  font-size:var(--type-option);font-weight:700;line-height:1.65;gap:10px;padding:12px;min-height:58px;
+}
+.answer-letter{font-size:20px;font-weight:700}
+.question-source,.s3d-question-source{font-size:var(--type-action);font-weight:700}
+.note,.s3d-note{font-size:var(--type-small)!important;font-weight:700;color:#53634e;line-height:1.8!important}
+.source-link,.reading-meta,.s3d-source,.question-image-zoom,.question-figure figcaption,
+.exam-source-card span,.exam-source-card small,.preview-source,.badge{
+  font-size:var(--type-label);font-weight:700;line-height:1.75;
+}
+.exam-source-card strong{font-size:22px;font-weight:700}
+.result-mark,.s3d-result{font-size:24px}
+.evidence,.s3d-panel blockquote{font-size:21px;font-weight:700;line-height:1.95}
+.score-rule,.reward-tile,.item-card h3,.journal-row strong{font-size:19px;font-weight:700}
+.item-card p,.journal-row small,.ending-score span{font-size:var(--type-small);font-weight:700}
+.report-row summary,.report-row p{font-size:18px;font-weight:700}
+.ending-title{font-size:34px}.ending-score strong{font-size:30px}
+#toast{font-size:17px;font-weight:700}
+.question-visual-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.s3d-objective{width:min(400px,calc(100% - 310px))}
+.s3d-kicker,.s3d-objective #s3d-progress{font-size:14px;font-weight:700}
+.s3d-objective h2{font-size:27px}.s3d-objective p{font-size:17px;line-height:1.65}
+.s3d-objective .s3d-exam-source{font-size:15px;font-weight:700}
+.s3d-prompt>span,.s3d-tip{font-size:15px;font-weight:700}
+.s3d-notice{font-size:18px;font-weight:700}
+.s3d-panel{width:min(900px,100%)}.s3d-panel h2{font-size:28px}
+.s3d-sequence li{font-size:17px;font-weight:700}
+@media(max-width:700px){
+  .s3d-objective{width:calc(100% - 28px);padding:10px 13px}
+  .s3d-objective h2{font-size:22px}.s3d-objective p{font-size:16px;line-height:1.5}
+  .s3d-objective .s3d-exam-source,.s3d-objective #s3d-progress,.s3d-kicker{font-size:13px}
+  .s3d-tools{top:210px}
+  .s3d-tip{display:none}
+  .s3d-tools button{font-size:16px;padding:8px 10px;min-height:44px}
+  .s3d-prompt>span{font-size:15px;line-height:1.6;max-width:230px}
+  .s3d-prompt button,.s3d-panel footer button{font-size:var(--type-action);min-height:48px}
+  .s3d-panel-root{padding:8px}.s3d-panel h2{font-size:25px}
+  .s3d-sequence{flex-direction:column;gap:6px}
+  .s3d-sequence li{font-size:var(--type-small)}
+}
+@media(max-width:650px){
+  :root{--type-body:19px;--type-reading:22px;--type-question:22px;--type-option:20px;--type-action:17px;--type-small:15px;--type-label:14px}
+  body.big-text{--type-body:22px;--type-reading:26px;--type-question:26px;--type-option:23px;--type-action:19px;--type-small:17px}
+  .landing-top{align-items:flex-start;flex-wrap:wrap;gap:10px}
+  .brand{font-size:27px}.brand span{font-size:14px}.edition{font-size:14px;letter-spacing:.04em}
+  .hero-copy>.eyebrow,.hero-meta,.hero-foot,.landing-caption,.landing-bottom,.hybrid-badge{font-size:15px}
+  .hero-intro{font-size:19px}.card-top h2{font-size:26px}
+  .gender-option,.field-label{font-size:18px}
+  .game-header{height:80px;gap:8px}.player-cluster strong{font-size:16px}
+  .player-cluster span{font-size:12px}.chapter-cluster span{font-size:12px;letter-spacing:0}
+  .chapter-cluster strong{font-size:20px;letter-spacing:.02em}
+  .game-footer{min-height:150px;grid-template-rows:auto 48px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  .vitals #hud-focus{font-size:17px}.vitals #hud-progress{font-size:13px}#hud-score{font-size:15px}
+  .interact{font-size:17px;line-height:1.5}
+  .tool-button{font-size:15px;min-width:0;min-height:48px}
+  .quest-chip div>span{font-size:12px}.quest-chip strong{font-size:15px;line-height:1.6}
+  .chapter-stamp{font-size:14px}.touch-pad{bottom:168px}
+  .modal-head h2{font-size:26px}.modal-head .eyebrow{font-size:13px;letter-spacing:.04em}
+  .modal-body,.s3d-panel-body{padding:16px}
+  .modal-actions .button{font-size:var(--type-action);padding:10px 8px;min-height:48px}
+  .dialog-layout{grid-template-columns:1fr}.portrait-card{width:96px}
+  .question-visual-layout{grid-template-columns:1fr}
+  .exam-source-card strong{font-size:20px}
+  .answer-letter{font-size:19px}.evidence,.s3d-panel blockquote{font-size:20px}
+  .journal-row{grid-template-columns:28px minmax(0,1fr)}.journal-row button{grid-column:2}
+  .journal-row strong{font-size:18px}.report-status{float:none;display:block;margin-top:4px}
+  #toast{font-size:16px;bottom:170px}
+}
+@media(max-height:520px) and (min-width:651px){
+  .game-header{height:72px}.game-footer{min-height:90px}.touch-pad{bottom:100px}
+  .s3d-objective{max-width:340px}.s3d-tools{top:12px}
+  .modal,.s3d-panel{max-height:96svh}
+}

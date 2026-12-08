@@ -1,0 +1,47 @@
+/* Six genuinely different paper poses. Root movement only supports the limb animation. */
+.reading-battle{container-type:inline-size;height:clamp(360px,45svh,420px)}
+.battle-action-sheet{display:block;width:100%;height:100%;background-repeat:no-repeat;background-size:600% 100%;background-position:0% 0%;filter:drop-shadow(0 0 1px #fff1cb) drop-shadow(0 2px 2px #edd9ae66) drop-shadow(0 7px 5px #061c2780)}
+.battle-enemy.face-left .battle-action-sheet{transform:scaleX(-1)}
+.battle-hero.has-action{left:7%;bottom:29px;height:min(calc(100% - 110px),46cqw);width:auto;aspect-ratio:1}
+.battle-enemy.has-action{right:4%;bottom:34px;height:min(calc(100% - 106px),32cqw);width:auto;aspect-ratio:var(--frame-ratio,1)}
+.battle-enemy.has-action.action-dragon,.battle-enemy.has-action.action-blackdragon{height:min(calc(100% - 106px),29cqw)}
+.battle-enemy.has-action.action-bird{height:min(calc(100% - 106px),31cqw);top:61%;bottom:auto;translate:0 -66.667%}
+.has-action>.battle-idle-puppet{animation:articulated-ready 3.6s ease-in-out infinite}
+.hero-attack .battle-hero.has-action .battle-action-sheet{animation:sword-poses 1.45s steps(1,end) both}
+.enemy-attack .battle-enemy.has-action .battle-action-sheet{animation:foe-poses 1.45s steps(1,end) both}
+.hero-attack .battle-hero.has-action{animation:articulated-step 1.45s ease-out both}
+.enemy-attack .battle-enemy.has-action{animation:articulated-brace 1.45s ease-out both}
+.hero-attack .battle-hero.has-action:before,.enemy-attack .battle-enemy.has-action:before{display:none}
+.hero-attack .battle-energy path{animation-delay:calc(.60s + var(--thread-delay,0ms));animation-duration:.6s}
+.enemy-attack .battle-energy path{animation-delay:calc(.61s + var(--thread-delay,0ms));animation-duration:.6s}
+.battle-cut-in{animation-duration:.64s;top:28%;padding-block:4px}.battle-cut-in small{font-size:10px}.battle-cut-in strong{font-size:clamp(20px,3vw,28px)}
+.battle-dragon-breath{position:absolute;z-index:6;right:86%;top:51%;width:132%;height:23%;overflow:visible;pointer-events:none;color:#b5eaf0;opacity:0;animation:breath-visible .62s .65s both}
+.action-blackdragon .battle-dragon-breath{right:81%;top:52%;color:#b7d4ee}
+.battle-dragon-breath path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.breath-thread{stroke-width:2.2;stroke-dasharray:1;stroke-dashoffset:1;animation:breath-flow .5s calc(.65s + var(--breath-delay,0ms)) ease-out both}
+.breath-thread:nth-child(2n){stroke-width:1.1}.breath-thread:first-child{stroke-width:3.4}
+.breath-mist{stroke:currentColor;stroke-width:15;opacity:.13;filter:blur(3px);stroke-dasharray:1;stroke-dashoffset:1;animation:breath-flow .52s .66s ease-out both}
+.enemy-attack:has(.battle-dragon-breath) .battle-hero{animation:breath-hurt 1.45s ease-out both}
+.enemy-attack:has(.battle-dragon-breath) .battle-arena{animation-delay:.90s}
+.enemy-attack:has(.battle-dragon-breath) .battle-float{animation-delay:.92s}
+.enemy-attack:has(.battle-dragon-breath) .battle-hit-ring{animation-delay:.91s}
+.enemy-attack:has(.battle-dragon-breath) .battle-shards i{animation-delay:calc(.92s + var(--sd))}
+.enemy-attack:has(.battle-dragon-breath) .hero .battle-hp-echo{animation:breath-hp 1.45s ease-out both}
+@keyframes sword-poses{0%{background-position:0% 0%}13%{background-position:20% 0%}27%{background-position:40% 0%}44%{background-position:60% 0%}57%{background-position:80% 0%}80%,100%{background-position:100% 0%}}
+@keyframes foe-poses{0%{background-position:0% 0%}15%{background-position:20% 0%}30%{background-position:40% 0%}45%{background-position:60% 0%}68%{background-position:80% 0%}85%,100%{background-position:100% 0%}}
+@keyframes articulated-ready{0%,100%{transform:none}50%{transform:translateY(-2px)}}
+@keyframes articulated-step{0%,27%{transform:none}44%,57%{transform:translateX(10px)}80%,100%{transform:none}}
+@keyframes articulated-brace{0%,30%{transform:none}45%,68%{transform:translateX(-8px)}85%,100%{transform:none}}
+@keyframes breath-visible{0%{opacity:0}8%,60%{opacity:1}100%{opacity:0}}
+@keyframes breath-flow{0%{stroke-dashoffset:1}72%{stroke-dashoffset:0}100%{stroke-dashoffset:-.18}}
+@keyframes breath-hurt{0%,60%{transform:none;filter:none}67%,74%{transform:translateX(-14px) rotate(-5deg);filter:brightness(1.15)}85%{transform:translateX(3px) rotate(1deg);filter:none}100%{transform:none;filter:none}}
+@keyframes breath-hp{0%,63%{width:var(--hp-before)}100%{width:var(--hp-now)}}
+.battle-hp-count{display:inline-grid}.battle-hp-count>span{grid-area:1/1}.battle-hp-before{animation:hp-before .01s .69s steps(1,end) both}.battle-hp-after{animation:hp-after .01s .69s steps(1,end) both}
+.enemy-attack:has(.battle-dragon-breath) .battle-hp-before,.enemy-attack:has(.battle-dragon-breath) .battle-hp-after{animation-delay:.94s}
+@keyframes hp-before{from{visibility:visible}to{visibility:hidden}}@keyframes hp-after{from{visibility:hidden}to{visibility:visible}}
+@media(max-width:650px){.reading-battle{height:340px}.battle-hero.has-action{left:-3%;height:min(calc(100% - 110px),60cqw)}.battle-enemy.has-action{right:0%;height:min(calc(100% - 106px),48cqw)}.battle-enemy.has-action.action-dragon,.battle-enemy.has-action.action-blackdragon{height:min(calc(100% - 106px),43cqw)}.battle-enemy.has-action.action-bird{height:min(calc(100% - 106px),43cqw)}.battle-dragon-breath{width:85%}.battle-cut-in{top:29%}.battle-cut-in strong{font-size:20px}.battle-versus{top:27px}}
+body.gentle-battle .battle-dragon-breath{display:none}
+body.gentle-battle .battle-hp-before{display:none}body.gentle-battle .battle-hp-after{visibility:visible}
+body.gentle-battle .hero-attack .battle-hero.has-action .battle-action-sheet,body.gentle-battle .enemy-attack .battle-enemy.has-action .battle-action-sheet{background-position:60% 0%}
+@media(prefers-reduced-motion:reduce){.battle-dragon-breath{display:none}.battle-hp-before{display:none}.battle-hp-after{visibility:visible}.hero-attack .battle-hero.has-action .battle-action-sheet,.enemy-attack .battle-enemy.has-action .battle-action-sheet{background-position:60% 0%}}
+@container(max-width:650px){.battle-vital{width:42%;padding:6px 8px 8px;top:8px}.battle-vital.hero{left:7px}.battle-vital.enemy{right:7px}.battle-vital>div:first-child{display:block;font-size:13px}.battle-vital strong{display:block;max-width:100%;font-size:14px}.battle-hero.has-action{left:-3%;height:min(calc(100% - 110px),60cqw)}.battle-enemy.has-action{right:0%;height:min(calc(100% - 106px),48cqw)}.battle-enemy.has-action.action-dragon,.battle-enemy.has-action.action-blackdragon,.battle-enemy.has-action.action-bird{height:min(calc(100% - 106px),43cqw)}.battle-dragon-breath{width:85%}.battle-versus{top:27px;font-size:12px}.battle-turn-cue{display:none}}

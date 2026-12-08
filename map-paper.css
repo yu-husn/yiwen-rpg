@@ -1,0 +1,46 @@
+/* The overworld and its collection are one tactile paper-book world. */
+body{background:#e9dfcb}
+.game-shell{background:#efe5d0;border-inline:1px solid #c1ac78;box-shadow:0 0 65px #6e543526}
+.game-header,.game-footer{color:#324b3a;background:linear-gradient(120deg,#fff8e9,#eee3ca);border-color:#c8b37b}
+.game-header{box-shadow:0 3px 14px #634d2e15;z-index:3}
+.game-footer{box-shadow:0 -3px 18px #634d2e12;z-index:3}
+.player-cluster span,.chapter-cluster span,.vitals #hud-progress{color:#6c745b}
+.hud-avatar{border-color:#bdab79;background:#f6ecd6;border-radius:9px}
+.xp-track{background:#bfa36b4d}.xp-track i{background:#9f7b3d}
+.world-wrap{background:#e9dfcb}
+.quest-chip{left:22px;top:18px;background:linear-gradient(115deg,#fff9e9f5,#f0e5cbeb);border:1px solid #c9b67e;border-left:4px solid #b4924d;border-radius:0 14px 14px 0;color:#3f523b;box-shadow:0 7px 18px #6553341c;max-width:min(410px,calc(100% - 44px))}
+.quest-chip div>span{color:#8a7147}.quest-dot{background:#b28a42}
+.chapter-stamp{display:none}
+.icon-button{background:#fff7e6;border-color:#bfaa72;color:#435841;border-radius:10px;box-shadow:0 3px 0 #b49b5d24}
+.vitals #hud-focus{color:#a38343}#hud-score{color:#8e692d}
+.interact{background:#355440;color:#fff8df;border-color:#355440;border-radius:10px;box-shadow:0 4px 0 #b49b5d35}
+.interact kbd{border-color:#e2d2a5;color:#fff0c9}
+.tool-nav{gap:9px}.tool-button{background:#fff7e7;border-color:#c5b37d;color:#46593d;border-radius:9px;box-shadow:0 3px 0 #b49b5d24}
+.tool-button:hover{background:#e8eddb}.controls-tip{color:#756445}
+.touch-pad button{color:#405239;background:#fff7e4eb;border-color:#ba9d63;border-radius:8px;box-shadow:0 3px 0 #6a573123}
+.cover-art>img{width:100%;height:100%;object-fit:cover;object-position:right center;filter:saturate(.88)}
+.cover-art:after{background:linear-gradient(90deg,#fff7e6f5 0%,#f7efdce6 34%,#f4e9d07d 65%,#f2eadb21 100%)}
+.landing{background:#f4ead6}.landing-caption{color:#625339}
+.character-card{background:#fff9ebf5;border-color:#d6c291;box-shadow:0 20px 65px #624d2c26}
+.portrait-card.paper-portrait{border-color:#c9b27b;border-radius:12px;background:linear-gradient(130deg,#fff7e7,#e7ddc2);padding:7px;overflow:hidden}
+.paper-portrait img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 4px #604f3024)}
+.reward-showcase{display:flex;align-items:center;gap:24px;margin:0 0 20px;padding:18px;background:linear-gradient(130deg,#fff8e9,#eae0c5);border:1px solid #ceb985;border-radius:12px}
+.reward-showcase .paper-token{width:160px;height:160px;flex:none;object-fit:contain;filter:drop-shadow(0 7px 5px #5b48272e)}
+.reward-showcase .speech{margin:0}
+.item-card{background:linear-gradient(140deg,#fff8e9,#eee5ce);border-color:#d0bd8f;border-radius:12px;box-shadow:0 5px 10px #6752310d;text-align:center}
+.item-card .paper-token{display:block;width:160px;height:160px;max-width:100%;object-fit:contain;margin:0 auto 12px;filter:drop-shadow(0 7px 5px #5b48272e)}
+.item-card.equipped{border:2px solid #7e996e;background:#edf1df}
+.entry-seal{display:grid;place-items:center;width:90px;height:100px;border:2px solid #a98746;background:#f2e5c7;color:#725833;font-size:28px;margin:0 auto 12px}
+.book-collection-banner{display:flex;align-items:center;gap:22px;padding:14px 18px;margin:0 0 22px;border-block:1px solid #d4be8b;background:#eee4ce}
+.book-collection-banner img{display:block;width:46%;max-width:340px;max-height:220px;object-fit:contain;filter:drop-shadow(0 6px 4px #5b482722)}
+.book-collection-banner strong{display:block;font-size:27px;color:#43583c}.book-collection-banner p{margin:8px 0 0}
+@media(max-width:650px){
+  .quest-chip{left:10px;top:10px;max-width:calc(100% - 20px);padding:9px 12px}.quest-chip strong{font-size:14px}
+  .tool-nav{gap:6px}.tool-button{border-radius:7px}.touch-pad button{border-radius:6px}
+  .reward-showcase{flex-direction:column;gap:12px}.reward-showcase .paper-token{width:145px;height:145px}
+  .book-collection-banner{flex-direction:column;text-align:center;gap:10px}.book-collection-banner img{width:100%;max-height:190px}
+}
+.creature-portrait img{object-fit:contain;filter:drop-shadow(0 5px 5px #67532b1a);transform-origin:50% 100%;animation:paper-creature-breath 3.2s ease-in-out infinite}
+@keyframes paper-creature-breath{0%,100%{transform:scale(1) rotate(-.3deg)}50%{transform:translateY(-2px) scale(1.006,1.014) rotate(.3deg)}}
+@media(prefers-reduced-motion:reduce){.creature-portrait img{animation:none}}
+.creature-observation{text-align:center}.creature-observation>img{display:block;width:min(100%,460px);height:300px;object-fit:contain;margin:0 auto 20px}.creature-observation .note{max-width:650px;margin:12px auto}

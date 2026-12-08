@@ -1,0 +1,42 @@
+/* Item feedback is visual only: no attack motion, flash or camera shake. */
+.battle-item-light,.battle-protection{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none}
+.battle-item-light{overflow:visible}.battle-item-light path{stroke-linecap:round;stroke-linejoin:round}
+.heal-floor{fill:none;stroke:#ead8a1;stroke-width:1.25;opacity:0;transform-origin:250px 440px;animation:heal-floor-rise 1.65s ease-out both}
+.heal-floor .heal-petal{stroke-width:.8;opacity:.55}.heal-bloom{opacity:0;animation:heal-bloom 1.6s ease-in-out both}
+.heal-ribbons{fill:none;stroke-width:1.65;stroke-dasharray:1;stroke-dashoffset:1;opacity:1;filter:drop-shadow(0 0 3px #bcecc680)}
+.heal-ribbons path{opacity:0;stroke-dasharray:650;stroke-dashoffset:650;animation:heal-thread-rise 1.5s ease-out both}
+.heal-ribbons path:nth-child(2){animation-delay:.12s;stroke-width:1.1}.heal-ribbons path:nth-child(3){animation-delay:.23s;stroke-width:.8}
+.item-heal-mote{fill:#dce9b3;opacity:0;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 2px #9eddb8);animation:heal-mote-rise 1.35s var(--mote-delay) cubic-bezier(.18,.65,.28,1) both}
+.item-heal-mote:nth-child(3n){fill:#f2d391}.heal-glints{fill:none;stroke:#fff5cf;stroke-width:1.1;opacity:0;animation:heal-glint 1.35s .28s ease-out both}
+.battle-heal-number{position:absolute;z-index:8;left:34%;top:46%;color:#d9ffd4;font-size:clamp(29px,4cqw,42px);font-weight:900;line-height:1;text-shadow:0 2px 3px #1d5138,1px 0 #1d5138;pointer-events:none;animation:heal-number-rise 1.9s .2s ease-out both}
+.battle-heal-number small{font-size:.45em;margin-left:3px}.battle-item-cue{position:absolute;z-index:8;top:31%;left:56%;transform:translateX(-50%);max-width:55%;padding:6px 14px;text-align:center;font-size:clamp(16px,2.5cqw,23px);font-weight:800;line-height:1.45;color:#e9f6d3;background:linear-gradient(100deg,#244f4299,#315d49e8,#244f4299);border-block:1px solid #c8d9a965;pointer-events:none;animation:item-cue-in .45s ease-out both}
+.battle-item-cue small{display:block;font-size:.68em;letter-spacing:.05em;color:#f1dfb3}.guard-cue{color:#ffedbe;background:linear-gradient(100deg,#37504788,#3e5e54e8,#37504788);border-color:#e5ce9066}
+.guard-ward{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:url(#guard-edge);stroke-width:1.3;opacity:.48}
+.guard-dome{fill:#9acfb114;stroke-dasharray:5 8}.guard-front{stroke-width:2.3;stroke-linecap:round}.guard-ground{stroke-width:1.15}.guard-impact-ring{opacity:0;stroke-width:2}
+.guard-papercut{position:absolute;left:29%;bottom:22%;width:13%;height:32%;object-fit:contain;opacity:.8;filter:drop-shadow(0 0 4px #f7dfa75e) drop-shadow(0 4px 3px #0c302b66);transform-origin:50% 65%}
+.using-guard-item .guard-papercut{animation:guard-paper-unfold 1.25s cubic-bezier(.18,.7,.25,1.14) both}
+.using-guard-item .guard-ward{animation:guard-ward-unfold 1.2s ease-out both}
+.using-heal-item .hero .battle-meter progress{clip-path:inset(0 calc(100% - var(--hp-before)) 0 0);animation:item-hp-fill 1s .25s cubic-bezier(.16,.65,.25,1) both}
+.using-heal-item .hero .battle-hp-echo{background:#b4e9af;width:var(--hp-now)}
+.guard-impact .guard-papercut{animation:guard-paper-block 1.6s ease-out both}.guard-impact .guard-ward{animation:guard-ward-block 1.6s ease-out both}
+.guard-impact .guard-impact-ring{transform-origin:320px 315px;animation:guard-ring-block .72s .78s ease-out both}
+@keyframes heal-floor-rise{0%{opacity:0;transform:scale(.65)}25%{opacity:.8;transform:scale(1)}75%{opacity:.45;transform:scale(1.12)}100%{opacity:0;transform:scale(1.2)}}
+@keyframes heal-bloom{0%,100%{opacity:0}35%,60%{opacity:1}}
+@keyframes heal-thread-rise{0%{opacity:0;stroke-dashoffset:650}20%{opacity:.8}68%{opacity:.85;stroke-dashoffset:0}100%{opacity:0;stroke-dashoffset:-150}}
+@keyframes heal-mote-rise{0%{opacity:0;transform:translate(0,8px) scale(.6)}20%{opacity:.95}75%{opacity:.7}100%{opacity:0;transform:translate(var(--mote-x),var(--mote-y)) scale(.25)}}
+@keyframes heal-glint{0%,100%{opacity:0}35%{opacity:.9}65%{opacity:.4}}
+@keyframes heal-number-rise{0%{opacity:0;transform:translateY(12px) scale(.82)}18%{opacity:1;transform:translateY(0) scale(1.05)}65%{opacity:1}100%{opacity:0;transform:translateY(-47px) scale(1)}}
+@keyframes item-cue-in{from{opacity:0;translate:0 7px}to{opacity:1;translate:0 0}}
+@keyframes guard-paper-unfold{0%{opacity:0;transform:translateY(18px) scale(.3) rotate(-12deg)}38%{opacity:1;transform:translateY(-6px) scale(1.23) rotate(2deg)}68%{opacity:.95;transform:scale(.98)}100%{opacity:.8;transform:none}}
+@keyframes guard-ward-unfold{0%{opacity:0;transform:scale(.8);transform-origin:25% 65%}40%{opacity:.8}100%{opacity:.48;transform:none}}
+@keyframes item-hp-fill{from{clip-path:inset(0 calc(100% - var(--hp-before)) 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes guard-paper-block{0%,45%{opacity:.75;transform:none}55%{opacity:1;transform:translateX(-3px) scale(1.2)}70%{opacity:.9;transform:scale(1.08)}100%{opacity:0;transform:scale(1.35)}}
+@keyframes guard-ward-block{0%,45%{opacity:.4}55%{opacity:.85}100%{opacity:0}}
+@keyframes guard-ring-block{0%{opacity:0;transform:scale(.75)}20%{opacity:.8}100%{opacity:0;transform:scale(1.45)}}
+body.gentle-battle .healing-light,body.gentle-battle .battle-heal-number{display:none}
+body.gentle-battle .guard-papercut{animation:none!important;opacity:.8;transform:none}
+body.gentle-battle .guard-ward{animation:none!important;opacity:.4;transform:none}
+body.gentle-battle .guard-impact-ring{display:none}
+body.gentle-battle .battle-item-cue{opacity:1;animation:none!important}
+body.gentle-battle .using-heal-item .hero .battle-meter progress{clip-path:none;animation:none!important}
+@media(prefers-reduced-motion:reduce){.healing-light,.battle-heal-number{display:none}.guard-papercut{animation:none!important;opacity:.8;transform:none}.guard-ward{animation:none!important;opacity:.4;transform:none}.guard-impact-ring{display:none}.battle-item-cue{opacity:1;animation:none!important}.using-heal-item .hero .battle-meter progress{clip-path:none;animation:none!important}}

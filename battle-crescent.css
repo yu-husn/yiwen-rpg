@@ -1,0 +1,22 @@
+/* A tapered circular ribbon, luminous rim and sparse glints; all animation is visual only. */
+.battle-crescent{position:absolute;inset:0;z-index:5;width:100%;height:100%;pointer-events:none;overflow:visible;--arc-delay:.59s}
+.battle-crescent.crescent-return{transform:scaleX(-1);--arc-delay:.61s}
+.crescent-body{opacity:0;animation:crescent-fade .62s var(--arc-delay) ease-out both}
+.crescent-reveal{stroke-dasharray:1;stroke-dashoffset:1;animation:crescent-unfold .23s var(--arc-delay) cubic-bezier(.12,.62,.25,1) both}
+.crescent-aura{opacity:.24}.crescent-bloom{opacity:.44}.crescent-ribbon{opacity:.94}.crescent-echo{opacity:.46}
+.crescent-rim{stroke-width:1.25;opacity:.9}.crescent-core{stroke-width:.75;opacity:.72;stroke-linecap:round}
+.crescent-mote,.crescent-glint{opacity:0;transform-box:fill-box;transform-origin:center;animation:crescent-spark .52s var(--spark-delay) ease-out both}
+.crescent-glint{filter:drop-shadow(0 0 2px #fff4c180)}
+.crescent-finisher .crescent-aura{opacity:.3}.crescent-finisher .crescent-bloom{opacity:.55}.crescent-finisher .crescent-rim{stroke-width:1.5}
+.hero-attack .battle-hit-ring{animation-delay:.75s}.hero-attack .battle-shards i{animation-delay:calc(.76s + var(--sd))}.hero-attack .battle-float{animation-delay:.77s}
+.hero-attack .battle-hp-before,.hero-attack .battle-hp-after{animation-delay:.77s}
+.breath-front{opacity:0;animation:breath-front-cast .44s .72s ease-out both}
+.battle-dragon-breath .breath-front-aura{stroke:none;opacity:.25;filter:blur(2px)}
+.battle-dragon-breath .breath-front-ribbon{stroke:none;opacity:.94}
+.battle-dragon-breath .breath-front-rim{stroke-width:.9;opacity:.8}
+@keyframes crescent-unfold{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes crescent-fade{0%{opacity:0}10%{opacity:.92}32%{opacity:1}65%{opacity:.72}100%{opacity:0}}
+@keyframes crescent-spark{0%{opacity:0;transform:translate(0,0) scale(.3)}24%{opacity:.94;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--spark-x),var(--spark-y)) scale(.12)}}
+@keyframes breath-front-cast{0%{opacity:0;transform:translateX(175px) scale(.7)}15%{opacity:.85}72%{opacity:.9}100%{opacity:0;transform:translateX(-72px) scale(1.06)}}
+body.gentle-battle .battle-crescent{display:none}
+@media(prefers-reduced-motion:reduce){.battle-crescent{display:none}}

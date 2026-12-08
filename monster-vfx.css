@@ -1,0 +1,24 @@
+.battle-monster-effect{position:absolute;inset:0;z-index:5;width:100%;height:100%;pointer-events:none;overflow:visible}
+.fx-ground-ripples ellipse{fill:none;stroke:#c5b78e;stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center;animation:ground-ripple .54s .68s ease-out both}.fx-ground-ripples ellipse:nth-child(2){animation-delay:.73s;stroke-width:1}
+.fx-ground-wave,.fx-earth-crack,.fx-wind,.fx-silk-travel{fill:none;stroke-linecap:round;stroke-linejoin:round}.fx-ground-wave{stroke:#b9aa80;stroke-width:4}.fx-earth-crack{stroke:#b8ac89;stroke-width:4.5;filter:drop-shadow(0 1px 1px #282b27)}.fx-wind{stroke:#c6d2c5;stroke-width:1.6}.fx-silk-travel{stroke:#e5d4a2;stroke-width:1.4}
+.fx-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:monster-stroke .24s .64s ease-out both,monster-fade .67s .64s ease-out both}
+.fx-debris{opacity:0;transform-box:view-box;animation:paper-debris .58s var(--fx-delay) ease-out both}
+.fx-projectile{opacity:0;transform-box:fill-box;transform-origin:center;animation:monster-projectile .43s var(--fx-delay) cubic-bezier(.2,.65,.25,1) both}
+.fx-red-dash{fill:#b14c3c;opacity:0;animation:monster-fade .43s .61s both}.fx-claws{fill:#754c3a;stroke:#e0c4a2;stroke-width:.6;opacity:0;animation:monster-fade .45s .78s both}
+.fx-bite-upper{opacity:0;animation:bite-upper .42s .70s ease-out both}.fx-bite-lower{opacity:0;animation:bite-lower .42s .70s ease-out both}
+.fx-ghost-mist{fill:#5b6686;opacity:0;filter:blur(4px);animation:ghost-mist .68s .63s both}
+.fx-silk-net{fill:#e5cf8d;opacity:0;animation:monster-fade .65s .72s both}.fx-silk-net path{fill:none;stroke:#f1e6c6;stroke-width:1.2}.fx-silk-net .fx-draw{animation-delay:.73s,.73s}
+.enemy-attack:has(.battle-monster-effect) .battle-hero{animation:monster-hurt 1.45s ease-out both}.enemy-attack:has(.battle-monster-effect) .battle-float{animation-delay:.88s}.enemy-attack:has(.battle-monster-effect) .battle-hit-ring{animation-delay:.87s}.enemy-attack:has(.battle-monster-effect) .battle-shards i{animation-delay:calc(.88s + var(--sd))}.enemy-attack:has(.battle-monster-effect) .battle-hp-before,.enemy-attack:has(.battle-monster-effect) .battle-hp-after{animation-delay:.88s}.enemy-attack:has(.battle-monster-effect) .battle-arena{animation-delay:.85s}.enemy-attack:has(.battle-monster-effect) .hero .battle-hp-echo{animation:breath-hp 1.45s ease-out both}
+.enemy-attack .battle-enemy.action-snake{animation:serpent-surge 1.45s ease-out both}
+@keyframes monster-stroke{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes monster-fade{0%{opacity:0}20%,66%{opacity:.92}100%{opacity:0}}
+@keyframes ground-ripple{0%{opacity:0;transform:scale(.45)}20%{opacity:.7}100%{opacity:0;transform:scale(3.2)}}
+@keyframes paper-debris{0%{opacity:0;transform:translate(0,0) rotate(0)}20%{opacity:.85}100%{opacity:0;transform:translate(var(--fx-x),var(--fx-y)) rotate(70deg)}}
+@keyframes monster-projectile{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:1}73%{opacity:1;transform:translate(-415px,var(--fx-y)) rotate(var(--fx-spin))}100%{opacity:0;transform:translate(-435px,var(--fx-y)) rotate(var(--fx-spin))}}
+@keyframes bite-upper{0%{opacity:0;transform:translateY(-22px)}28%{opacity:1;transform:translateY(-15px)}52%,68%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-5px)}}
+@keyframes bite-lower{0%{opacity:0;transform:translateY(22px)}28%{opacity:1;transform:translateY(15px)}52%,68%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(5px)}}
+@keyframes ghost-mist{0%{opacity:0}35%,60%{opacity:.26}100%{opacity:0}}
+@keyframes monster-hurt{0%,56%{transform:none;filter:none}62%,69%{transform:translateX(-15px) rotate(-5deg);filter:brightness(1.12)}84%{transform:translateX(3px) rotate(1deg);filter:none}100%{transform:none;filter:none}}
+@keyframes serpent-surge{0%,30%{transform:none}45%,64%{transform:translateX(-36px)}85%,100%{transform:none}}
+body.gentle-battle .battle-monster-effect{display:none}
+@media(prefers-reduced-motion:reduce){.battle-monster-effect{display:none}}
