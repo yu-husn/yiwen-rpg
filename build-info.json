@@ -1,9 +1,9 @@
 {
-  "release": "3.5.0-A-MapAtlas-Pages",
-  "date": "2026-12-08",
+  "release": "3.6.0-A-TenRealms-Overworld",
+  "date": "2026-12-09",
   "chapters": 10,
   "questions": 30,
   "maxXP": 1000,
-  "images": 60,
-  "imageBytes": 23940360
+  "images": 61,
+  "imageBytes": 24619792
 }
