@@ -12,3 +12,15 @@
 @media(max-width:650px){#overworld{padding:9px 8px 0}.overworld-heading{gap:8px;margin-bottom:6px}.overworld-heading p{font-size:11px}.overworld-heading h2{font-size:19px;letter-spacing:.01em}.overworld-progress{gap:5px}.overworld-progress>b{font-size:27px}.overworld-progress b span{font-size:16px}.overworld-progress>span{font-size:11px;max-width:28px}.overworld-utility{flex-wrap:wrap;gap:5px}.overworld-utility p{font-size:11px}.overworld-utility>div{width:100%;justify-content:space-between;gap:5px}.overworld-utility button{flex:1;padding:6px;min-height:44px;font-size:13px}.overworld-canvas{width:100%;min-width:0;margin-block:4px}.realm-node{width:104px;min-height:44px}.realm-node strong{font-size:14px;padding:3px 5px}.realm-node small{font-size:10px}.realm-pin{width:25px;height:25px;font-size:12px}.overworld-caption{font-size:12px;min-height:32px}.overview-mode .game-footer{min-height:150px}.overview-mode .game-header{height:108px}.overview-mode .chapter-cluster strong{font-size:16px}.overview-mode .interact{min-width:0}.chapter-victory-summary{gap:10px;padding:10px}.chapter-victory-summary img{width:66px;height:66px}.chapter-victory-summary strong{font-size:19px}.chapter-victory-summary p{font-size:15px}.map-zoomed .overworld-canvas{width:650px;max-width:none}.map-zoomed .overworld-scroll{overflow:auto}}
 @media(max-height:600px) and (min-width:651px){.overview-mode .game-header{height:62px}.overview-mode .game-footer{min-height:76px}.overworld-heading h2{font-size:21px}.overworld-heading p{font-size:11px}.overworld-progress>b{font-size:27px}.overworld-canvas{width:min(100%,480px)}.realm-node{width:120px}.overworld-caption{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.just-restored,.just-cleared .realm-pin,.map-pulse .overworld-caption{animation:none}.realm-node:not(:disabled):hover .realm-pin{transform:none}}
+
+.overworld-terrain.is-fully-restored .overworld-unlit{filter:none}
+
+/* Size against the map's actual available space, including wrapped headers. */
+@supports(width:1cqh){
+  .overworld-scroll{container-type:size}
+  @media(min-width:651px) and (min-height:601px){
+    .overworld-canvas{width:min(100%,calc((100cqh - 10px)*.8626));min-width:300px}
+    .map-zoomed .overworld-canvas{width:min(100%,850px)}
+  }
+}
+@media(max-width:370px){.realm-node{width:94px}.realm-node strong{font-size:13px}}
