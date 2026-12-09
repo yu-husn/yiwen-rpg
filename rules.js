@@ -169,12 +169,12 @@
     on(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
     emit(type, payload = {}) { for (const fn of this.listeners) fn({ type, ...payload }); }
     see() { if (!this.state.seen.includes(this.chapter.id)) { this.state.seen.push(this.chapter.id); this.emit('seen'); } }
-    read() { if (!this.state.read.includes(this.chapter.id)) this.state.read.push(this.chapter.id); this.state.focus = Math.min(this.maxFocus, this.state.focus + 1);this.state.flags.combatHP=Math.min(this.battleMaxHP,this.battleHP+25); this.emit('read'); }
+    read() { if (!this.state.read.includes(this.chapter.id)) this.state.read.push(this.chapter.id); this.emit('read'); }
     answer(id, choice) {
       const q = this.questions.get(id);
       if (!q || q.chapter_id !== this.chapter.id) throw new Error('請依本章題目作答。');
       if (this.state.answered.includes(id)) return { repeated: true, correct: true, xp: 0, questionId:id, shieldBroken:0, shieldsRemaining:this.shields.remaining };
-      if(this.battleHP<=0)throw new Error('先使用回神露或重讀書頁，恢復生命值後再挑戰。');
+      if(this.battleHP<=0)throw new Error('先從背包使用回神露，恢復生命值後再挑戰。');
       if (this.pending?.id !== id || !['A','B','C','D'].includes(choice)) throw new Error('請依目前任務作答。');
       if(!this.state.read.includes(this.chapter.id))this.state.read.push(this.chapter.id);
       const correct = q.answer === choice;

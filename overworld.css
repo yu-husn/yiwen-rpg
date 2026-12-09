@@ -24,3 +24,13 @@
   }
 }
 @media(max-width:370px){.realm-node{width:94px}.realm-node strong{font-size:13px}}
+
+.overworld-utility .overworld-shop-button{display:flex;align-items:center;justify-content:center;gap:6px;padding-block:2px}
+.overworld-shop-button img{display:block;width:48px;height:42px;object-fit:contain;filter:drop-shadow(0 3px 2px #2d42352b)}
+.overworld-shop-button span{white-space:nowrap}
+.travel-shop-banner{display:flex;align-items:center;gap:22px;margin:0 0 18px;padding:14px 24px;border:1px solid #c8b783;border-radius:12px;background:radial-gradient(ellipse at 23% 65%,#fff7dce8,#e8e2c4aa);box-shadow:inset 0 0 22px #fff9df80}
+.travel-shop-banner img{display:block;width:154px;height:138px;object-fit:contain;filter:drop-shadow(0 7px 4px #4c553d28)}
+.travel-shop-banner figcaption{display:flex;flex-direction:column;gap:8px;color:#35533e}
+.travel-shop-banner strong{font:700 26px/1.4 var(--serif)}
+.travel-shop-banner span{font:600 17px/1.7 var(--sans)}
+@media(max-width:650px){.overworld-shop-button img{width:38px;height:36px}.overworld-utility .overworld-shop-button{gap:3px;padding-inline:4px;flex:1.15}.travel-shop-banner{gap:12px;padding:12px}.travel-shop-banner img{width:104px;height:106px}.travel-shop-banner strong{font-size:22px}.travel-shop-banner span{font-size:15px}}

@@ -17,6 +17,10 @@
       return `<article data-shop-item="${item.id}">${figure(item)}<h3>${item.name}</h3><p class="shop-owned">背包 ${count} / ${model.battleItemLimit} ${item.unit}</p><p>${item.description}</p><button type="button" class="button secondary" data-battle-buy="${item.id}" ${full||model.state.coins<item.cost?'disabled':''}>${label}</button></article>`;
     }).join('')+'</div>';
   }
+  function stallMarkup(){
+    const art=root.GAME_MAP_ART?.props?.shop;
+    return art?.data?`<figure class="travel-shop-banner"><img src="${art.data}" alt="紙雕旅途商店，攤位上擺著回神露與護心盾"><figcaption><strong>歸途補給站</strong><span>備好回神露與護心盾，再踏入下一片異境。</span></figcaption></figure>`:'';
+  }
   function inventoryMarkup(model){
     return `<section class="battle-supplies" aria-label="旅途道具"><h3>旅途道具</h3><p class="supply-vitals">生命值 ${model.battleHP} / ${model.battleMaxHP}${model.battleGuard?' · 護心盾防護已啟動':''}</p><p class="supply-tip">購買後先收進背包；點選使用才會消耗。${model.battleGuard?'下一次反擊傷害減半，答對不消耗防護。':''}</p><div class="battle-item-grid">${items.map(item=>{
       const count=model.battleItems[item.id],blocked=item.id==='heal'?model.battleHP>=model.battleMaxHP:model.battleGuard;
@@ -25,6 +29,6 @@
     }).join('')}</div></section>`;
   }
   function useMessage(result){return result.item==='heal'?`使用回神露 · 回復${result.healed}生命值`:'護心盾已啟動 · 下次反擊傷害減半';}
-  root.GameShop={items,markup,inventoryMarkup,useMessage};
+  root.GameShop={items,markup,stallMarkup,inventoryMarkup,useMessage};
   if(typeof module!=='undefined'&&module.exports)module.exports=root.GameShop;
 })(globalThis);
