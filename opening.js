@@ -10,7 +10,7 @@
   function sample(ms,mobile=false,reduced=false){
     const t=clamp(ms,0,duration),fly=ease(progress(t,3500,6200)),arrival=ease(progress(t,8500,9900));
     const monster={x:mobile?275:485,y:mobile?60:40,w:470,h:523};
-    const mouth={x:monster.x+725/1199*monster.w,y:monster.y+382/1330*monster.h};
+    const mouth={x:monster.x+510/1199*monster.w,y:monster.y+442/1330*monster.h};
     const home={x:mobile?130:255,y:mobile?435:395};
     const jaw=ease(progress(t,1900,3300))*(1-ease(progress(t,6250,6800)));
     const phase=t<1900?'library':t<3500?'mouth':t<6250?'swallow':t<8500?'portal':'arrival';
@@ -38,16 +38,16 @@
       <linearGradient id="${id}-room" x2="0" y2="1"><stop stop-color="#e9dec0"/><stop offset="1" stop-color="#94896b"/></linearGradient>
       <radialGradient id="${id}-ink"><stop stop-color="#183e38"/><stop offset="1" stop-color="#071815"/></radialGradient>
       <radialGradient id="${id}-glow"><stop stop-color="#fff3be" stop-opacity=".9"/><stop offset="1" stop-color="#e5c36d" stop-opacity="0"/></radialGradient>
-      <mask id="${id}-face" maskUnits="userSpaceOnUse" x="0" y="0" width="1199" height="1400"><rect width="1199" height="1400" fill="white"/><path d="M679 347Q728 333 775 349L785 416Q748 450 686 426Z" fill="black"/></mask>
-      <clipPath id="${id}-jaw"><path d="M681 379Q724 404 776 376L785 416Q751 447 690 426Z"/></clipPath>
+      <mask id="${id}-face" maskUnits="userSpaceOnUse" x="0" y="0" width="1199" height="1400"><rect width="1199" height="1400" fill="white"/><path d="M679 347Q728 333 775 349L785 416Q748 450 686 426Z" transform="translate(-215 48)" fill="black"/></mask>
+      <clipPath id="${id}-jaw"><path d="M681 379Q724 404 776 376L785 416Q751 447 690 426Z" transform="translate(-215 48)"/></clipPath>
     </defs>
     <g data-opening-part="old-world"><rect width="${w}" height="${h}" fill="url(#${id}-room)"/>${shelves}<path d="M0 ${h-120}Q${w/2} ${h-155} ${w} ${h-120}V${h}H0Z" fill="#c9b991"/><path d="M0 ${h-119}H${w}" stroke="#eee2bf" stroke-width="5"/>
       <g data-opening-part="camera">
         <ellipse cx="${f.hero.x}" cy="${f.hero.y+154}" rx="83" ry="14" fill="#304539" opacity=".2"/>
         <g data-opening-part="beast" transform="translate(${m.x} ${m.y}) scale(${m.w/1199} ${m.h/1330})">
           <image href="${beast}" width="1199" height="1330" mask="url(#${id}-face)"/>
-          <g data-opening-part="cavity" transform="translate(725 354) scale(1 .12)"><path d="M-46 0Q0-20 48 0Q62 47 30 70Q0 91-35 63Q-56 42-46 0Z" fill="#2b2020" stroke="#a97954" stroke-width="7"/><ellipse cy="43" rx="28" ry="28" fill="#101b1b"/><path d="M-25 62Q0 44 25 62" fill="none" stroke="#835849" stroke-width="9"/></g>
-          <path d="M683 352Q722 337 772 351" fill="none" stroke="#bd8f6d" stroke-width="7"/>
+          <g data-opening-part="cavity" transform="translate(510 402) scale(1 .12)"><path d="M-46 0Q0-20 48 0Q62 47 30 70Q0 91-35 63Q-56 42-46 0Z" fill="#2b2020" stroke="#a97954" stroke-width="7"/><ellipse cy="43" rx="28" ry="28" fill="#101b1b"/><path d="M-25 62Q0 44 25 62" fill="none" stroke="#835849" stroke-width="9"/></g>
+          <path d="M683 352Q722 337 772 351" transform="translate(-215 48)" fill="none" stroke="#bd8f6d" stroke-width="7"/>
           <g data-opening-part="fangs"><path d="M690 353L704 352L701 383Z M750 351L764 354L752 386Z" fill="#f7ebc4" stroke="#a48759" stroke-width="2"/><path d="M710 350v12m10-13v13m11-13v13m10-12v12" stroke="#f0dbb0" stroke-width="6"/></g>
           <g data-opening-part="jaw"><image href="${beast}" width="1199" height="1330" clip-path="url(#${id}-jaw)"/></g>
         </g>
@@ -73,8 +73,8 @@
     function paint(){
       const f=sample(elapsed,mobile,reduced);host.dataset.openingPhase=f.phase;
       attr('camera','transform',`translate(${f.mouth.x} ${f.mouth.y}) scale(${f.camera}) translate(${-f.mouth.x} ${-f.mouth.y})`);
-      attr('beast','opacity',f.monsterOpacity);attr('jaw','transform',`translate(0 ${f.jaw*76})`);attr('cavity','transform',`translate(725 354) scale(1 ${.12+f.jaw*1.38})`);
-      attr('fangs','transform',`translate(0 ${-f.jaw*5})`);
+      attr('beast','opacity',f.monsterOpacity);attr('jaw','transform',`translate(0 ${-45+f.jaw*105})`);attr('cavity','transform',`translate(510 402) scale(1 ${.12+f.jaw*1.38})`);
+      attr('fangs','transform',`translate(-215 ${48-f.jaw*5})`);
       attr('hero','transform',`translate(${f.hero.x} ${f.hero.y}) rotate(${f.hero.angle}) scale(${f.hero.scale}) skewX(${Math.sin(elapsed*.009)*8*f.struggle}) scale(${1+.12*f.struggle} ${1-.08*f.struggle})`);attr('hero','opacity',f.hero.opacity);
       attr('calm-hero','opacity',1-f.fear);attr('scared-hero','opacity',f.fear);
       const p=progress(elapsed,3500,6200),bookX=mix(f.mobile?233:350,f.mouth.x,ease(p)),bookY=mix(f.mobile?365:325,f.mouth.y,ease(p));

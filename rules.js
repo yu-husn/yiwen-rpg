@@ -108,6 +108,11 @@
       s.focus = Math.max(0, Math.min(6, Number(s.focus) || 0));
       s.flags = s.flags && typeof s.flags === 'object' && !Array.isArray(s.flags) ? s.flags : {};
       if(free)s.flags.freeSelection=true;else delete s.flags.freeSelection;
+      if(s.flags.scoringPolicy==='attempt-20-10-0'){
+        const earned=s.flags.earnedXP;if(!earned||typeof earned!=='object'||Array.isArray(earned))throw new Error('存檔經驗值紀錄不完整。');
+        for(const [id,xp] of Object.entries(earned))if(![...s.answered,...s.bankedAnswers].includes(id)||![0,10,20].includes(xp))throw new Error('存檔經驗值無效。');
+        for(const id of [...s.answered,...s.bankedAnswers])if(!Object.hasOwn(earned,id))throw new Error('存檔缺少已完成題目的經驗值。');
+      }
       s.flags.atlasViewed=[...new Set(Array.isArray(s.flags.atlasViewed)?s.flags.atlasViewed:[])].filter(id=>(this.content.atlas?.entries||[]).some(e=>e.id===id&&(e.chapter==='P00'?s.prologueComplete:free||this.content.chapters.findIndex(c=>c.id===e.chapter)<=s.chapter)));
       const items=s.flags.combatItems;
       s.flags.combatItems={heal:itemCount(items?.heal),guard:itemCount(items?.guard)};
@@ -136,7 +141,11 @@
     get atlasViewed(){return [...new Set(Array.isArray(this.state.flags.atlasViewed)?this.state.flags.atlasViewed:[])].filter(id=>this.atlasUnlocked(id));}
     viewAtlas(id){if(!this.atlasUnlocked(id)||this.atlasViewed.includes(id))return false;this.state.flags.atlasViewed=[...this.atlasViewed,id];this.emit('atlas-view',{id});return true;}
     get claimBonus() { return 100-this.chapter.q.length*20; }
-    get xp() { return this.completedCount*20+this.content.chapters.filter(c=>this.state.claimed.includes(c.id)).reduce((sum,c)=>sum+100-c.q.length*20,0); }
+    enableAttemptScoring(){if(this.state.flags.scoringPolicy==='attempt-20-10-0')return;this.state.flags.earnedXP=Object.fromEntries(this.completedIds.map(id=>[id,20]));this.state.flags.scoringPolicy='attempt-20-10-0';}
+    questionXP(id){if(!this.completedIds.includes(id))return 0;return this.state.flags.scoringPolicy==='attempt-20-10-0'?(this.state.flags.earnedXP?.[id]??20):20;}
+    get xp() { return this.completedIds.reduce((sum,id)=>sum+this.questionXP(id),0)+this.content.chapters.filter(c=>this.state.claimed.includes(c.id)).reduce((sum,c)=>sum+100-c.q.length*20,0); }
+    get grade(){return this.xp/10;}
+    chapterXP(id){const c=this.content.chapters.find(c=>c.id===id);return c?c.q.reduce((n,qid)=>n+this.questionXP(qid),0)+(this.state.claimed.includes(id)?100-c.q.length*20:0):0;}
     get level() { return Math.min(10, 1 + Math.floor(this.xp / 100)); }
     get maxFocus() { return this.state.equipped ? 6 : 5; }
     get pending() { return this.chapter.q.map(id => this.questions.get(id)).find(q => !this.state.answered.includes(q.id)); }
@@ -176,6 +185,9 @@
     emit(type, payload = {}) { for (const fn of this.listeners) fn({ type, ...payload }); }
     see() { if (!this.state.seen.includes(this.chapter.id)) { this.state.seen.push(this.chapter.id); this.emit('seen'); } }
     read() { if (!this.state.read.includes(this.chapter.id)) this.state.read.push(this.chapter.id); this.emit('read'); }
+    matchingDraft(id){return this.state.flags.matchingDrafts?.[id]||{};}
+    saveMatchingDraft(id,pairs){const q=this.questions.get(id);if(!q?.matching)return;const clean={};for(const p of q.matching.parts)if(q.matching.animals.some(a=>a.id===pairs[p.id]))clean[p.id]=pairs[p.id];this.state.flags.matchingDrafts={...this.state.flags.matchingDrafts,[id]:clean};this.emit('matching-draft');}
+    answerMatching(id,pairs){const q=this.questions.get(id);if(!q?.matching)throw new Error('這不是配對題。');const parts=q.matching.parts,allowed=q.matching.animals.map(a=>a.id);if(!parts.every(p=>allowed.includes(pairs?.[p.id]))||new Set(parts.map(p=>pairs[p.id])).size!==parts.length)throw new Error('請先完成四組配對，每種動物各用一次。');this.saveMatchingDraft(id,pairs);const correct=parts.every(p=>pairs[p.id]===p.animal);return {...this.answer(id,correct?q.answer:q.options.find(o=>o.id!==q.answer).id),matching:true,pairs:{...pairs}};}
     answer(id, choice) {
       const q = this.questions.get(id);
       if (!q || q.chapter_id !== this.chapter.id) throw new Error('請依本章題目作答。');
@@ -187,11 +199,13 @@
       const beforeLevel = this.level,beforeHP=this.battleHP,beforeEnemy=this.enemyHP;
       const guarded=!correct&&this.battleGuard,incomingDamage=correct?0:12,damagePrevented=guarded?6:0;
       this.state.attempts[id] = (this.state.attempts[id] || 0) + 1;
+      const earnedXP=correct?(this.state.flags.scoringPolicy==='attempt-20-10-0'?[20,10,0][Math.min(2,this.state.attempts[id]-1)]:20):0;
+      if(correct&&this.state.flags.scoringPolicy==='attempt-20-10-0')this.state.flags.earnedXP[id]=earnedXP;
       if (!this.state.firstAttempts[id]) this.state.firstAttempts[id] = { choice, correct };
       if (correct) { const hits=this.state.flags.combatHits;if(!hits||typeof hits!=='object'||Array.isArray(hits))this.state.flags.combatHits={};this.state.flags.combatHits[id]=this.battleAttack;this.state.answered.push(id); this.state.focus = Math.min(this.maxFocus, this.state.focus + 1);this.state.coins=Math.min(999,this.state.coins+3); }
       else {this.state.focus = Math.max(0, this.state.focus - 1);this.state.flags.combatHP=Math.max(0,beforeHP-incomingDamage+damagePrevented);if(guarded)this.state.flags.combatGuard=false;}
       let revived=false;if(!correct&&this.battleHP===0&&this.battleRevive){this.state.flags.combatRevive=false;this.state.flags.combatHP=Math.min(50,this.battleMaxHP);revived=true;}
-      const result = { correct, xp: correct ? 20 : 0, points:correct?20:0,coins:correct?3:0,score:this.score, levelUp: this.level > beforeLevel, focus: this.state.focus,damage:correct?beforeEnemy-this.enemyHP:Math.min(beforeHP,incomingDamage-damagePrevented),incomingDamage,guarded,damagePrevented,heroHP:this.battleHP,enemyHP:this.enemyHP,revived,questionId:id,shieldBroken:correct?1:0,shieldsRemaining:this.shields.remaining };
+      const result = { correct, xp:earnedXP, points:earnedXP,grade:this.grade,attempt:this.state.attempts[id],coins:correct?3:0,score:this.score, levelUp: this.level > beforeLevel, focus: this.state.focus,damage:correct?beforeEnemy-this.enemyHP:Math.min(beforeHP,incomingDamage-damagePrevented),incomingDamage,guarded,damagePrevented,heroHP:this.battleHP,enemyHP:this.enemyHP,revived,questionId:id,shieldBroken:correct?1:0,shieldsRemaining:this.shields.remaining };
       this.emit('answer', { id, ...result });
       return result;
     }
