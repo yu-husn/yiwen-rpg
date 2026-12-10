@@ -11,7 +11,7 @@
     const t=clamp(ms,0,duration),fly=ease(progress(t,3500,6200)),arrival=ease(progress(t,8500,9900));
     const monster={x:mobile?275:485,y:mobile?60:40,w:470,h:523};
     const mouth={x:monster.x+510/1199*monster.w,y:monster.y+442/1330*monster.h};
-    const home={x:mobile?130:255,y:mobile?435:395};
+    const home={x:mobile?195:255,y:mobile?435:395};
     const jaw=ease(progress(t,1900,3300))*(1-ease(progress(t,6250,6800)));
     const phase=t<1900?'library':t<3500?'mouth':t<6250?'swallow':t<8500?'portal':'arrival';
     const struggle=progress(t,2300,2800)*(1-progress(t,5800,6200));
@@ -20,7 +20,7 @@
     return {t,phase,mobile,width:mobile?760:1000,height:mobile?650:620,monster,mouth,jaw,fear:progress(t,2100,2450),struggle:reduced?0:struggle,
       monsterOpacity:ease(progress(t,1100,1900)),hero,worldOpacity:ease(progress(t,7900,8500)),
       iris:progress(t,6800,7900),inkOpacity:1-ease(progress(t,8000,8750)),
-      camera:reduced?1:1+.22*ease(progress(t,2200,3500))*(1-ease(progress(t,7900,8500))),
+      camera:reduced?1:1+(mobile?.04:.22)*ease(progress(t,2200,3500))*(1-ease(progress(t,7900,8500))),
       arrivedHero:{x:mobile?340:470,y:mix(-160,mobile?430:395,arrival),scale:.9,opacity:ease(progress(t,8500,8900))},
       wind:reduced?0:progress(t,3000,3800)*(1-progress(t,6100,6500)),complete:t>=duration};
   }
