@@ -77,7 +77,7 @@
       this.shop=standee(555,610,'paper-props-shop',156,GAME_MAP_ART.props.shop);
       plaque(555,640,'旅途商店','回神露 · 護心盾');
       this.portal=standee(1000,394,'paper-props-portal',160,GAME_MAP_ART.props.portal);
-      this.portalLabel=plaque(1000,424,'下一則異聞','完成文印後開啟');
+      this.portalLabel=plaque(1000,424,'下一則異聞','完成本關題目後開啟');
       s.entities=[{kind:'npc',x:npcX,y:npcY,radius:112,actor:mainActor},{kind:'book',x:430,y:490,radius:76},{kind:'shop',x:555,y:610,radius:83},{kind:'portal',x:1000,y:394,radius:85}];
       const companions={C05:[['blackdragon',770,315,155]],C07:[['donkey',820,593,145]],C08:[['snake',800,325,160],['dog',845,580,100]]};
       for(const [id,x,y,h] of companions[chapter.id]||[]){const actor=creature(id,x,y,h,'creature:'+id,'靠近觀察');s.entities.push({kind:actor.kind,x,y,radius:90,actor});}
@@ -85,7 +85,7 @@
         if(state.collected.includes(chapter.id+':'+kind))continue;
         const shade=s.add.ellipse(x+2,y+4,28,10,0x7d6234,.12).setDepth(y-1);
         const halo=s.add.circle(x,y-18,25,0xf3d99a,.16).setStrokeStyle(1,0xe7c27b,.5).setDepth(y-1);
-        const label=s.add.text(x,y+15,'墨光 +1',{fontFamily:'Microsoft JhengHei, sans-serif',fontSize:'16px',fontStyle:'bold',color:'#68512b',backgroundColor:'#fff6dfed',padding:{x:7,y:4}}).setOrigin(.5).setDepth(1090);
+        const label=s.add.text(x,y+15,'獎勵光點 +1',{fontFamily:'Microsoft JhengHei, sans-serif',fontSize:'16px',fontStyle:'bold',color:'#68512b',backgroundColor:'#fff6dfed',padding:{x:7,y:4}}).setOrigin(.5).setDepth(1090);
         const g=s.add.star(x,y-18,4,6,17,0xd5b26c).setStrokeStyle(2,0xffedba).setDepth(y);g.kind=kind;g.paperShadow=shade;
         g.paperHalo=halo;g.paperLabel=label;
         s.entities.push({kind,x,y,radius:42,view:g});
@@ -122,8 +122,8 @@
     }
     sync(state,index){
       if(!this.scene||!this.portal)return;const chapter=GAME_CONTENT.chapters[index],done=state.claimed.includes(chapter.id);
-      this.portal.sprite.setAlpha(done?1:.5);this.portalLabel.caption.setText(done?'已開啟 · 前往下一關':'完成文印後開啟');
-      this.npcLabel.caption.setText(done?'本章已完成':chapter.q.every(id=>state.answered.includes(id))?'領取散頁與信物':'直接對戰');
+      this.portal.sprite.setAlpha(done?1:.5);this.portalLabel.caption.setText(done?'已開啟 · 前往下一關':'完成本關題目後開啟');
+      this.npcLabel.caption.setText(done?'本章已完成':chapter.q.every(id=>state.answered.includes(id))?'領取故事書頁與信物':'直接對戰');
       for(const ent of [...this.scene.entities])if(['east','west'].includes(ent.kind)&&state.collected.includes(chapter.id+':'+ent.kind)){
         ent.view.paperShadow?.destroy();ent.view.paperHalo?.destroy();ent.view.paperLabel?.destroy();ent.view.destroy();this.scene.entities=this.scene.entities.filter(e=>e!==ent);
       }

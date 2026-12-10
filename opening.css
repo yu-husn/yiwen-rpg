@@ -1,0 +1,35 @@
+.modal[data-screen="intro"]{width:min(1050px,100%)}
+.modal[data-screen="intro"] .modal-body{padding:0;overflow:auto;background:#e4d7b8}
+.opening-film{position:relative;width:100%;overflow:hidden;background:#cbb88d;aspect-ratio:1000/620;isolation:isolate}
+.opening-scene{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 2px #2d332c22)}
+.opening-scene [data-opening-part="beast"]{filter:drop-shadow(0 7px 5px #352c2255)}
+.opening-scene [data-opening-part="hero"],.opening-scene [data-opening-part="arrived-hero"]{filter:drop-shadow(0 4px 3px #24352d44)}
+.opening-world-title{font:700 44px var(--serif);fill:#fff2c7;paint-order:stroke;stroke:#284c3c;stroke-width:4px;stroke-linejoin:round}
+.opening-world-subtitle{font:700 19px var(--sans);stroke-width:3px;letter-spacing:2px}
+.opening-caption{min-height:74px;padding:16px 24px;margin:0;background:#f8f0dd;color:#294b3e;border-top:1px solid #b8a36b;font:700 20px/1.7 var(--serif)}
+.opening-timeline{display:flex;align-items:center;gap:12px;padding:8px 24px;background:#f4ead0;border-top:1px solid #d2c39b}
+.opening-timeline input{flex:1;min-width:60px;height:24px;accent-color:#567150;cursor:pointer}
+.opening-timeline output{font:600 13px/1.5 var(--sans);white-space:nowrap;color:#526447}
+.opening-story-details{background:#f8f1df;padding:10px 24px;font-size:16px;line-height:1.85}
+.opening-story-details summary{cursor:pointer;font-weight:700;color:#3c5946;min-height:30px}
+.opening-story-details .prologue-story{font-size:18px;margin:12px 0;white-space:pre-line}
+.modal[data-screen="intro"] .modal-actions{padding:12px 22px;gap:8px}
+.modal[data-screen="intro"] .modal-actions .button{min-height:44px;padding:9px 14px}
+.player-cluster{min-width:175px}.player-cluster span{white-space:normal}
+.overworld-utility>div{flex-wrap:wrap;justify-content:flex-end}
+[data-overworld-glow] small{display:block;font-size:11px;line-height:1.5;font-weight:600}
+@media(max-width:650px){
+  .opening-film{aspect-ratio:760/650}
+  .modal[data-screen="intro"] .modal-head{padding:12px 15px 9px}
+  .modal[data-screen="intro"] .modal-head h2{font-size:21px}
+  .opening-caption{padding:12px 16px;min-height:85px;font-size:18px;line-height:1.65}
+  .opening-timeline{padding:6px 15px;gap:8px}.opening-timeline output{font-size:12px}
+  .opening-story-details{padding:8px 16px;font-size:15px}
+  .modal[data-screen="intro"] .modal-actions{padding:10px 14px;display:grid;grid-template-columns:1fr 1fr}
+  .modal[data-screen="intro"] #enter-world{grid-column:1/-1}
+  .modal[data-screen="intro"] .modal-actions .button{font-size:13px;padding:8px;min-width:0}
+  .player-cluster{min-width:145px}.player-cluster span{max-width:145px;font-size:10px;line-height:1.4}
+  .overworld-utility>div{display:grid;grid-template-columns:1fr 1.2fr 1fr;width:100%}
+  .overworld-utility button{padding:5px 6px}
+}
+@media(prefers-reduced-motion:reduce){.opening-scene{filter:none}}

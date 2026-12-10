@@ -59,7 +59,7 @@
       for(const [id,n] of Object.entries(raw.attempts))if(!known.has(id)||!Number.isInteger(n)||n<1||n>100000)throw new Error('舊版作答次數無效。');
       for(const [id,a] of Object.entries(raw.firstAttempts))if(!known.has(id)||!a||!['A','B','C','D'].includes(a.choice)||a.correct!==(a.choice===legacy.question_answers[id])||!raw.attempts[id])throw new Error('舊版首次作答無效。');
       for(const [i,c] of legacy.chapters.entries()){
-        if(raw.claimed.includes(c.id)&&c.q.some(id=>!raw.answered.includes(id)))throw new Error('舊版散頁與題目進度不一致。');
+        if(raw.claimed.includes(c.id)&&c.q.some(id=>!raw.answered.includes(id)))throw new Error('舊版故事書頁與題目進度不一致。');
         if(i<raw.chapter&&!raw.claimed.includes(c.id))throw new Error('舊版缺少前置章節。');
         if(i>raw.chapter&&c.q.some(id=>raw.answered.includes(id)))throw new Error('舊版包含未開放的題目。');
         if(i<=raw.chapter&&c.q.some(id=>banked.includes(id)))throw new Error('舊版暫存題目位置無效。');
@@ -77,7 +77,7 @@
         legacyRewards:paid.filter(id=>rewardIds.includes(id)),prologueComplete:!!raw.prologueComplete||raw.claimed.includes('C01')||raw.chapter>0,
         read:raw.read.filter(id=>rewardIds.includes(id)),seen:raw.seen.filter(id=>rewardIds.includes(id)),
         equipped:raw.equipped==='C01'?'P00':raw.equipped,finished:false,position:null,
-        migration:{from_version:raw.version,retained_questions:all.length,new_questions:this.content.questions.length-Object.keys(map).length,points_per_question:this.content.rpg_rules.scoring.points_per_question,note:'只轉入題幹、選項與答案相同的紀錄；按已完成題目及已收回散頁換算1000 XP，保留首答對錯。新增題目須完成，信物補分只領一次；舊版墨幣與道具不重複發放。'}};
+        migration:{from_version:raw.version,retained_questions:all.length,new_questions:this.content.questions.length-Object.keys(map).length,points_per_question:this.content.rpg_rules.scoring.points_per_question,note:'只轉入題幹、選項與答案相同的紀錄；按已完成題目及已收回故事書頁換算1000 XP（經驗值），保留首答對錯。新增題目須完成，信物補分只領一次；舊版墨幣與道具不重複發放。'}};
     }
     validate(raw) {
       if (!raw || raw.version !== SAVE_VERSION || raw.edition!==EDITION || !Array.isArray(raw.answered) || !Array.isArray(raw.claimed)) throw new Error('這不是目前題庫的有效存檔。');
@@ -196,7 +196,7 @@
       return result;
     }
     claim() {
-      if (!this.ready) throw new Error('先完成本章的文印。');
+      if (!this.ready) throw new Error('先完成本章的題目。');
       if (this.claimed) return false;
       const beforeLevel=this.level,bonus=this.claimBonus,hp=this.battleHP;
       this.state.claimed.push(this.chapter.id); if(!this.rewardPaid)this.state.coins += 5;
@@ -206,7 +206,7 @@
       this.emit('claim',{xp:bonus,score:this.score,levelUp:this.level>beforeLevel}); return true;
     }
     advance() {
-      if (!this.claimed) throw new Error('請先向角色交回本章散頁。');
+      if (!this.claimed) throw new Error('請先向角色交回本章故事書頁。');
       if(this.freeSelection&&this.state.claimed.length<this.content.chapters.length){const next=this.content.chapters.find(c=>!this.state.claimed.includes(c.id));this.selectChapter(next.id);return;}
       if (this.state.chapter === this.content.chapters.length - 1) { this.state.finished = true; this.emit('ending'); return; }
       this.state.chapter++;this.state.position = null;const current=new Set(this.chapter.q);this.state.answered.push(...this.state.bankedAnswers.filter(id=>current.has(id)));this.state.bankedAnswers=this.state.bankedAnswers.filter(id=>!current.has(id));this.emit('chapter');
