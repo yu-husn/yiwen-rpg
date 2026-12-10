@@ -34,3 +34,18 @@
 .travel-shop-banner strong{font:700 26px/1.4 var(--serif)}
 .travel-shop-banner span{font:600 17px/1.7 var(--sans)}
 @media(max-width:650px){.overworld-shop-button img{width:38px;height:36px}.overworld-utility .overworld-shop-button{gap:3px;padding-inline:4px;flex:1.15}.travel-shop-banner{gap:12px;padding:12px}.travel-shop-banner img{width:104px;height:106px}.travel-shop-banner strong{font-size:22px}.travel-shop-banner span{font-size:15px}}
+
+.access-code-field{margin-top:18px;padding-top:14px;border-top:1px solid #c8bd9a88}
+#access-code{display:block;width:100%;min-height:46px;padding:10px 12px;border:1px solid #b9aa80;border-radius:5px;background:#fff8e8;color:#294638;font:700 18px/1.4 var(--sans);letter-spacing:.08em}
+#access-code::placeholder{font-size:14px;font-weight:500;letter-spacing:0;color:#7d806d}
+.access-note{font:600 13px/1.65 var(--sans);color:#68745b;margin:7px 0 0;min-height:22px}
+.access-note.enabled{color:#376b45;font-weight:800}
+.realm-node.is-selectable .realm-pin{border-color:#c9c5a4;color:#f3e5bb;background:#254335}
+.realm-node.is-selectable small{color:#d8d0ae}
+/* Keep the paper book visible while text has its own quiet reading surface. */
+.cover-art>img{filter:saturate(1.02) contrast(1.07);object-position:center center}
+.cover-art:after{background:linear-gradient(90deg,#fff7e6a8 0%,#fff7e670 36%,#f4e9d021 65%,#f2eadb08 100%)}
+.hero-copy{padding:26px 28px 32px;border-radius:12px;background:linear-gradient(110deg,#fff9ebed,#fff9e8c4);box-shadow:0 10px 28px #3f4b2a12;border:1px solid #fff9e9b3}
+.hero-copy h1{font-size:clamp(43px,4.7vw,70px);line-height:1.4;text-shadow:0 1px #fff8e7}
+.hero-intro{font-size:19px;color:#274536}.hero-foot{color:#3d5946}.character-card{background:#fff9ebf5;border-color:#cab785}
+@media(max-width:650px){.cover-art:after{background:linear-gradient(180deg,#fff7e64d,#f7efdca8 42%,#f3e7d055)}.hero-copy{padding:16px 18px 20px;margin-bottom:18px}.hero-copy h1{font-size:38px}.hero-intro{font-size:16px}.access-code-field{margin-top:14px;padding-top:12px}}

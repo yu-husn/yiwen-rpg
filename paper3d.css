@@ -1,2 +1,29 @@
 .paper-diorama{--s3-paper:#fcf3de;--s3-ink:#2e493d;--s3-gold:#dcc18a;background:#e9dfc8}.paper-diorama:after{box-shadow:inset 0 0 100px #2d493b18}.paper-diorama .s3d-objective{color:#304b3d;background:linear-gradient(110deg,#fff7e6f0,#f2e6cce0);border:1px solid #c8b17c;border-left:3px solid #ab8749;border-radius:3px 13px 13px 3px;box-shadow:0 8px 22px #4e40251a}.paper-diorama .s3d-objective .s3d-kicker{color:#7c6742}.paper-diorama .s3d-objective #s3d-progress{color:#556b50}.paper-diorama .s3d-objective .s3d-exam-source{color:#697454}.paper-diorama .s3d-tools button{background:#fff5dfeF;border-color:#b99f69;color:#3c5340;border-radius:8px;box-shadow:0 3px 0 #72582e18}.paper-diorama .s3d-tools button:hover{background:#e7eddc}.paper-diorama .s3d-prompt>span{color:#fdf4dd;background:#29483de8;padding:7px 11px;border:1px solid #d5bc805e;border-radius:7px;text-shadow:none}.paper-diorama #s3d-guide{background:#fbf0d7f2;color:#405a45;border-color:#b29b69;border-radius:8px}.paper-diorama #s3d-act{background:#355844;color:#fff4da;border-color:#d4c08c;border-radius:8px}.paper-diorama .s3d-joystick{background:#fff1d759;border-color:#b99e68}.paper-diorama .s3d-joystick span{background:#5c7c5acc;border-color:#fff1d5}.paper-diorama .s3d-tip{color:#334c3b;background:#fff4decc;border:1px solid #d3bf934d;border-radius:5px;padding:4px 10px;text-shadow:none}.paper-diorama .s3d-panel{background:linear-gradient(115deg,#fff8e7,#f3ead4);border-color:#cdb985;border-radius:12px;overflow:hidden}.paper-diorama .s3d-panel-root{background:#1a393d68}.paper-diorama.stage-C09:after{box-shadow:inset 0 0 100px #162e4140}.paper-diorama .s3d-notice{border-color:#ae8e50;border-radius:8px}
 @media(max-width:700px){.paper-diorama .s3d-objective{padding:9px 12px}.paper-diorama .s3d-tip{display:none}.paper-diorama .s3d-tools button{border-radius:6px}}
+
+/* Keep the world open while touch controls stay reachable. */
+.s3d-stage canvas{touch-action:none;cursor:grab}.s3d-stage canvas:active{cursor:grabbing}
+.paper-diorama .s3d-objective{width:min(360px,calc(100% - 340px));padding:12px 16px}
+.paper-diorama .s3d-objective p{font-size:14px;line-height:1.65}
+.paper-diorama .s3d-tools{max-width:310px;flex-wrap:wrap;justify-content:flex-end}
+.paper-diorama .s3d-tools button{font-size:14px;padding:8px 12px}
+.paper-diorama .s3d-prompt>div{flex-wrap:wrap}.paper-diorama .s3d-prompt button{font-size:15px}
+.paper-diorama #s3d-run{background:#fff4dc;color:#3d5841;border:1px solid #b9a36c;border-radius:8px}
+.paper-diorama #s3d-run[aria-pressed="true"]{background:#d7bd75;color:#273f32;box-shadow:0 0 0 2px #fff2cf80}
+.paper-diorama .s3d-joystick{width:110px;height:110px;box-shadow:inset 0 0 18px #fff8dd77,0 6px 16px #203f3b26}
+.paper-diorama .s3d-joystick span{transition:background .15s}
+.paper-diorama .s3d-panel{width:min(1180px,100%)}
+@media(max-width:700px){
+ .paper-diorama .s3d-objective{width:calc(100% - 28px);top:max(10px,env(safe-area-inset-top));left:14px;padding:9px 12px}
+ .paper-diorama .s3d-objective h2{font-size:19px;margin:3px 0}
+ .paper-diorama .s3d-objective p{font-size:12px;margin:3px 0}
+ .paper-diorama .s3d-tools{top:136px;right:12px;display:grid;grid-template-columns:repeat(2,44px);gap:5px;max-width:96px}
+ .paper-diorama .s3d-tools button{padding:5px 2px;font-size:12px;min-height:44px}
+ .paper-diorama .s3d-joystick{display:flex;width:96px;height:96px;left:max(15px,env(safe-area-inset-left));bottom:max(34px,env(safe-area-inset-bottom))}
+ .paper-diorama .s3d-prompt{right:12px;bottom:max(22px,env(safe-area-inset-bottom));max-width:calc(100% - 134px)}
+ .paper-diorama .s3d-prompt>span{font-size:12px;line-height:1.7;max-width:235px}
+ .paper-diorama .s3d-prompt>div{flex-direction:row;gap:5px}
+ .paper-diorama .s3d-prompt button{font-size:13px;padding:8px 10px;min-height:44px}
+ .paper-diorama #s3d-act{flex-basis:100%}.paper-diorama #s3d-run{flex:1}.paper-diorama #s3d-guide{flex:2}
+}
+@media(max-height:520px) and (min-width:701px){.paper-diorama .s3d-objective{width:300px;padding:8px 12px}.paper-diorama .s3d-objective p{font-size:12px}.paper-diorama .s3d-tools button{padding:5px 9px}.paper-diorama .s3d-joystick{width:84px;height:84px;bottom:18px}.paper-diorama .s3d-prompt{bottom:15px}}

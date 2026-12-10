@@ -4,6 +4,7 @@
   const ITEM_LIMIT = 9;
   const itemCount=value=>Number.isInteger(value)?Math.max(0,Math.min(ITEM_LIMIT,value)):0;
   const EDITION = 'A10-30-PISA-R1';
+  const freeSelectionCode=value=>String(value||'').trim().toUpperCase()==='TEA';
   function examName(source) {
     const value=String(source?.exam||'');
     const match=value.match(/^(\d+)(會考|基測)(一|二)?$/);
@@ -81,6 +82,7 @@
     validate(raw) {
       if (!raw || raw.version !== SAVE_VERSION || raw.edition!==EDITION || !Array.isArray(raw.answered) || !Array.isArray(raw.claimed)) throw new Error('這不是目前題庫的有效存檔。');
       const s = JSON.parse(JSON.stringify(raw));
+      const free=s.flags?.freeSelection===true;
       s.profile = profile(s.profile);
       if (!Number.isInteger(s.chapter) || s.chapter < 0 || s.chapter >= this.content.chapters.length) throw new Error('存檔章節無效。');
       for (const key of ['answered', 'read', 'seen', 'claimed', 'collected','bankedAnswers','legacyRewards']) {
@@ -94,9 +96,9 @@
       for (let i = 0; i < this.content.chapters.length; i++) {
         const c = this.content.chapters[i];
         if (s.claimed.includes(c.id) && c.q.some(id => !s.answered.includes(id))) throw new Error('存檔任務進度不一致。');
-        if (i < s.chapter && !s.claimed.includes(c.id)) throw new Error('存檔缺少前置章節。');
-        if (i > s.chapter && c.q.some(id => s.answered.includes(id))) throw new Error('存檔包含未開放的題目。');
-        if(i<=s.chapter&&c.q.some(id=>s.bankedAnswers.includes(id)))throw new Error('暫存題目應已加入目前進度。');
+        if (!free&&i < s.chapter && !s.claimed.includes(c.id)) throw new Error('存檔缺少前置章節。');
+        if (!free&&i > s.chapter && c.q.some(id => s.answered.includes(id))) throw new Error('存檔包含未開放的題目。');
+        if(!free&&i<=s.chapter&&c.q.some(id=>s.bankedAnswers.includes(id)))throw new Error('暫存題目應已加入目前進度。');
       }
       if (!s.attempts || typeof s.attempts !== 'object' || !s.firstAttempts || typeof s.firstAttempts !== 'object') throw new Error('存檔作答紀錄不完整。');
       for (const [id, value] of Object.entries(s.attempts)) if (!this.questions.has(id) || !Number.isInteger(value) || value < 1 || value > 100000) throw new Error('存檔作答次數無效。');
@@ -105,7 +107,8 @@
       s.coins = Math.max(0, Math.min(999, Number(s.coins) || 0));
       s.focus = Math.max(0, Math.min(6, Number(s.focus) || 0));
       s.flags = s.flags && typeof s.flags === 'object' && !Array.isArray(s.flags) ? s.flags : {};
-      s.flags.atlasViewed=[...new Set(Array.isArray(s.flags.atlasViewed)?s.flags.atlasViewed:[])].filter(id=>(this.content.atlas?.entries||[]).some(e=>e.id===id&&(e.chapter==='P00'?s.prologueComplete:this.content.chapters.findIndex(c=>c.id===e.chapter)<=s.chapter)));
+      if(free)s.flags.freeSelection=true;else delete s.flags.freeSelection;
+      s.flags.atlasViewed=[...new Set(Array.isArray(s.flags.atlasViewed)?s.flags.atlasViewed:[])].filter(id=>(this.content.atlas?.entries||[]).some(e=>e.id===id&&(e.chapter==='P00'?s.prologueComplete:free||this.content.chapters.findIndex(c=>c.id===e.chapter)<=s.chapter)));
       const items=s.flags.combatItems;
       s.flags.combatItems={heal:itemCount(items?.heal),guard:itemCount(items?.guard)};
       // Retire the old attack upgrade without charging existing players twice.
@@ -120,13 +123,16 @@
       return s;
     }
     get chapter() { return this.content.chapters[this.state.chapter]; }
+    get freeSelection(){return this.state.flags.freeSelection===true;}
+    enableFreeSelection(code){if(!freeSelectionCode(code))return false;this.state.flags.freeSelection=true;this.state.answered=[...new Set([...this.state.answered,...this.state.bankedAnswers])];this.state.bankedAnswers=[];this.emit('access');return true;}
+    selectChapter(id){if(!this.freeSelection)return false;const i=this.content.chapters.findIndex(c=>c.id===id);if(i<0)return false;this.state.chapter=i;this.state.position=null;this.emit('chapter');return true;}
     get completedIds(){return [...new Set([...this.state.answered,...this.state.bankedAnswers])];}
     get completedCount(){return this.completedIds.length;}
     get rewardIds(){return [...new Set([...(this.state.prologueComplete?['P00']:[]),...this.state.claimed,...this.state.legacyRewards])];}
     get placedTokens(){const ids=this.state.flags.bookPlaced;return Array.isArray(ids)?[...new Set(ids)].filter(id=>this.rewardIds.includes(id)&&this.content.chapters.some(c=>c.id===id)):[];}
     placeToken(id){if(!this.content.chapters.some(c=>c.id===id)||!this.rewardIds.includes(id)||this.placedTokens.includes(id))return false;this.state.flags.bookPlaced=[...this.placedTokens,id];this.emit('book-place',{id});return true;}
     get rewardPaid(){return this.state.legacyRewards.includes(this.chapter.id);}
-    atlasUnlocked(id){const e=this.content.atlas?.entries.find(e=>e.id===id);if(!e)return false;return e.chapter==='P00'?this.state.prologueComplete:this.content.chapters.findIndex(c=>c.id===e.chapter)<=this.state.chapter;}
+    atlasUnlocked(id){const e=this.content.atlas?.entries.find(e=>e.id===id);if(!e)return false;return e.chapter==='P00'?this.state.prologueComplete:this.freeSelection||this.content.chapters.findIndex(c=>c.id===e.chapter)<=this.state.chapter;}
     get atlasViewed(){return [...new Set(Array.isArray(this.state.flags.atlasViewed)?this.state.flags.atlasViewed:[])].filter(id=>this.atlasUnlocked(id));}
     viewAtlas(id){if(!this.atlasUnlocked(id)||this.atlasViewed.includes(id))return false;this.state.flags.atlasViewed=[...this.atlasViewed,id];this.emit('atlas-view',{id});return true;}
     get claimBonus() { return 100-this.chapter.q.length*20; }
@@ -201,6 +207,7 @@
     }
     advance() {
       if (!this.claimed) throw new Error('請先向角色交回本章散頁。');
+      if(this.freeSelection&&this.state.claimed.length<this.content.chapters.length){const next=this.content.chapters.find(c=>!this.state.claimed.includes(c.id));this.selectChapter(next.id);return;}
       if (this.state.chapter === this.content.chapters.length - 1) { this.state.finished = true; this.emit('ending'); return; }
       this.state.chapter++;this.state.position = null;const current=new Set(this.chapter.q);this.state.answered.push(...this.state.bankedAnswers.filter(id=>current.has(id)));this.state.bankedAnswers=this.state.bankedAnswers.filter(id=>!current.has(id));this.emit('chapter');
     }
@@ -216,7 +223,7 @@
     snapshot() { return JSON.parse(JSON.stringify(this.state)); }
     text(value, playerPronouns = false) { let s = String(value).replaceAll('{name}', this.state.profile.name).replaceAll('{subject}', this.state.profile.gender === 'male' ? '他' : '她').replaceAll('夢蝶', this.state.profile.name); if (playerPronouns) s = s.replaceAll('她', this.state.profile.gender === 'male' ? '他' : '她'); return s; }
   }
-  const api = { Adventure, profile, SAVE_VERSION, examName, passageSource, questionSource, questionMarkup, battlePassage };
+  const api = { Adventure, profile, SAVE_VERSION, freeSelectionCode, examName, passageSource, questionSource, questionMarkup, battlePassage };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.GameRules = api;
 })(globalThis);

@@ -13,9 +13,9 @@
     constructor(opts){
       this.o=opts;this.cfg=definitions[opts.chapter.id];if(!this.cfg)throw Error('此章沒有3D關卡');
       this.done=new Set(opts.completed||[]);this.read=!!opts.read;this.points=[];this.blockers=[];this.keys={};this.joy={x:0,y:0};this.target=null;this.panel=null;this.prevFocus=document.activeElement;this.listeners=[];this.disposed=false;this.t=0;this.yaw=.28;this.distance=20;this.sequence=[];this.migu=false;this.kingIll=false;this.drag=null;this.walking=false;this.last=performance.now();this.resources=[];this.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-      this.host=document.createElement('section');this.host.className='s3d paper-diorama stage-'+opts.chapter.id;this.host.setAttribute('aria-label',this.cfg.name);this.host.innerHTML=`<div class="s3d-stage"></div><div class="s3d-objective"><span class="s3d-kicker">${opts.preview?'獨立試玩 · 不寫入主線':'書中幻境 · 主線進度同步'}</span><h2>${esc(this.cfg.name)}</h2><p id="s3d-task"></p><span id="s3d-progress"></span></div><nav class="s3d-tools" aria-label="3D場景工具"><button data-tool="read" aria-label="閱讀本章原文">書頁</button><button data-tool="camera" aria-label="重設鏡頭">正視</button><button data-tool="help" aria-label="操作說明">操作</button><button data-tool="exit">返回${opts.preview?'封面':'地圖'}</button></nav><div class="s3d-prompt"><span id="s3d-near"></span><div><button id="s3d-guide">直接對戰</button><button id="s3d-act" class="s3d-primary"></button></div></div><div class="s3d-joystick" aria-label="拖曳搖桿移動" role="group"><span></span></div><div class="s3d-tip">點地面移動 · 拖曳轉動視角 · WASD／方向鍵移動 · E互動</div><div class="s3d-notice" role="status" aria-live="polite"></div><div class="s3d-panel-root" hidden></div>`;
+      this.host=document.createElement('section');this.host.className='s3d paper-diorama stage-'+opts.chapter.id;this.host.setAttribute('aria-label',this.cfg.name);this.host.innerHTML=`<div class="s3d-stage"></div><div class="s3d-objective"><span class="s3d-kicker">${opts.preview?'獨立試玩 · 不寫入主線':'3D異境 · 碰觸神怪進入對戰'}</span><h2>${esc(this.cfg.name)}</h2><p id="s3d-task"></p><span id="s3d-progress"></span></div><nav class="s3d-tools" aria-label="3D場景工具"><button data-tool="read" aria-label="閱讀本章原文">書頁</button><button data-tool="camera" aria-label="重設鏡頭">正視</button><button data-tool="zoom-in" aria-label="拉近鏡頭">＋</button><button data-tool="zoom-out" aria-label="拉遠鏡頭">－</button><button data-tool="help" aria-label="操作說明">操作</button><button data-tool="exit">返回${opts.preview?'封面':'地圖'}</button></nav><div class="s3d-prompt"><span id="s3d-near"></span><div><button id="s3d-run" aria-pressed="false">快走</button><button id="s3d-guide">尋找妖怪</button><button id="s3d-act" class="s3d-primary"></button></div></div><div class="s3d-joystick" aria-label="拖曳搖桿移動" role="group"><span></span></div><div class="s3d-tip">點地面繞路行走 · 拖曳轉動視角 · 滾輪縮放 · Shift快走 · 碰觸神怪開戰</div><div class="s3d-notice" role="status" aria-live="polite"></div><div class="s3d-panel-root" hidden></div>`;
       document.body.append(this.host);document.body.classList.add('in-3d');this.background=['landing','play','modal-root'].map(id=>document.getElementById(id)).filter(Boolean).map(el=>({el,inert:el.inert}));this.background.forEach(({el})=>el.inert=true);
-      try{this.initScene();this.build();this.paperWorld?.finish();this.bind();this.resize();this.updateQuest();this.frame=this.frame.bind(this);this.raf=requestAnimationFrame(this.frame);this.openBattle();}catch(e){this.destroy();throw e;}
+      try{this.initScene();this.build();this.paperWorld?.finish();this.initExploration();this.bind();this.resize();this.updateQuest();this.frame=this.frame.bind(this);this.raf=requestAnimationFrame(this.frame);}catch(e){this.destroy();throw e;}
     }
     el(s){return this.host.querySelector(s);}
     listen(el,name,fn,options){el.addEventListener(name,fn,options);this.listeners.push(()=>el.removeEventListener(name,fn,options));}
@@ -59,7 +59,13 @@
     forestBatch(name,geometry,material,items,parent){
       const T=THREE,batch=new T.InstancedMesh(geometry,new T.MeshStandardMaterial(this.paperWorld?{...material,map:this.paperWorld.texture,bumpMap:this.paperWorld.texture,bumpScale:.025,roughness:.94,metalness:.025,side:T.DoubleSide}:material),items.length),pose=new T.Object3D();batch.name=name;
       items.forEach((p,i)=>{pose.position.set(p.x,p.y,p.z);pose.scale.set(p.sx,p.sy,p.sz);pose.rotation.set(p.rx||0,p.ry||0,p.rz||0);pose.updateMatrix();batch.setMatrixAt(i,pose.matrix);if(p.color!==undefined)batch.setColorAt(i,new T.Color(p.color));});
-      batch.instanceMatrix.needsUpdate=true;if(batch.instanceColor)batch.instanceColor.needsUpdate=true;batch.castShadow=true;batch.receiveShadow=true;batch.computeBoundingSphere();parent.add(batch);return batch;
+      batch.instanceMatrix.needsUpdate=true;if(batch.instanceColor)batch.instanceColor.needsUpdate=true;batch.castShadow=true;batch.receiveShadow=true;batch.computeBoundingSphere();
+      if(/樹冠|樹葉|桂樹葉|紙草葉/.test(name)){
+        const time={value:0},strength={value:this.reduced?0:1},leaf=/葉/.test(name);this.windUniforms=this.windUniforms||[];this.windUniforms.push({time,strength});
+        batch.material.onBeforeCompile=shader=>{shader.uniforms.paperWindTime=time;shader.uniforms.paperWindStrength=strength;shader.vertexShader='uniform float paperWindTime;\nuniform float paperWindStrength;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\nvec4 paperWindPosition=instanceMatrix*vec4(transformed,1.0);\nfloat paperWindWave=sin(paperWindTime*1.25+paperWindPosition.x*.37+paperWindPosition.z*.29)+sin(paperWindTime*2.1+paperWindPosition.z*.6)*.28;\nfloat paperWindFlex=${leaf?'(.3+min(1.0,length(transformed.xz)))':'(.6+max(0.0,transformed.y)*.35)'};\ntransformed.x+=paperWindWave*paperWindFlex*${leaf?'.18':'.14'}*paperWindStrength;\ntransformed.z+=cos(paperWindTime*.9+paperWindPosition.x*.32)*paperWindFlex*.06*paperWindStrength;`);};
+        batch.material.customProgramCacheKey=()=>leaf?'paper-leaf-wind-v1':'paper-crown-wind-v1';
+      }
+      parent.add(batch);return batch;
     }
     buildGuiGrove(){
       const T=THREE,g=new T.Group();g.name='招搖山・桂樹林';this.scene.add(g);
@@ -162,15 +168,38 @@
       for(const x of [-11,-5,5,11])this.lantern(x,-5);this.label('鬼國',0,5.1,-10,3);
       this.sick=this.sphere(0x9ab993,0,3,-8,.2,.2,.2);this.sick.visible=false;
     }
+    initExploration(){
+      this.engaged=false;this.contactArmed=true;this.pointers=new Map();this.route=[];this.pitch=.58;this.zoom=1;this.running=false;this.renderYaw=this.yaw;this.nearText='';
+      const saved=root.GameExplore3D.pose(this.o.explorationState);if(saved){if(root.GameExplore3D.clear(saved,this.blockers))this.hero.position.set(saved.x,0,saved.z);this.yaw=saved.yaw;this.renderYaw=saved.yaw;this.pitch=saved.pitch;this.zoom=saved.zoom;}
+      this.cameraFocus=this.hero.position.clone();this.cameraFocus.y=1.25;this.cameraReady=false;
+      this.foeId={C04:'ape',C08:'snake',C09:'king'}[this.o.chapter.id];this.foe=this[this.foeId];this.foeLabel={ape:'白耳猩猩',snake:'庸嶺大蛇',king:'鬼王'}[this.foeId];
+      if(!this.points.some(p=>p.id===this.foeId))this.point(this.foeId,this.foeLabel,this.foe.position.x,this.foe.position.z,3.5);
+      this.actorHomes=new Map();for(const g of [this.ape,this.snake,this.dog,this.liji,this.king,this.shaman,...(this.residents||[])])if(g)this.actorHomes.set(g,g.position.clone());
+      this.contactRing=new THREE.Mesh(new THREE.TorusGeometry(1.9,.025,5,56),new THREE.MeshBasicMaterial({color:0xd4ac58,transparent:true,opacity:.7,depthWrite:false}));this.contactRing.rotation.x=-Math.PI/2;this.scene.add(this.contactRing);
+      this.destinationMarker=new THREE.Mesh(new THREE.TorusGeometry(.35,.035,5,32),new THREE.MeshBasicMaterial({color:0xffdf8c,transparent:true,opacity:.85,depthWrite:false}));this.destinationMarker.rotation.x=-Math.PI/2;this.destinationMarker.visible=false;this.scene.add(this.destinationMarker);
+      this.pathDots=[];for(let i=0;i<18;i++){const dot=new THREE.Mesh(new THREE.CircleGeometry(.07,8),new THREE.MeshBasicMaterial({color:0xf4dc98,transparent:true,opacity:.8,depthWrite:false}));dot.rotation.x=-Math.PI/2;dot.visible=false;this.scene.add(dot);this.pathDots.push(dot);}
+      if(this.distanceToFoe()<3.4)this.contactArmed=false;
+    }
+    distanceToFoe(){return this.foe?Math.hypot(this.hero.position.x-this.foe.position.x,this.hero.position.z-this.foe.position.z):Infinity;}
+    navigate(x,z,stop=.25,arrival=null){
+      const waypoints=root.GameExplore3D.path(this.hero.position,{x,z},this.blockers);if(!waypoints.length){this.notice('這裡被地形擋住了，請選附近空地。');return false;}
+      this.followFoe=false;this.route=waypoints;this.target={x,z,stop,arrival};this.destinationMarker.position.set(x,.065,z);this.destinationMarker.visible=true;this.drawRoute();return true;
+    }
+    drawRoute(){
+      const points=[this.hero.position,...this.route];let length=0;for(let i=1;i<points.length;i++)length+=Math.hypot(points[i].x-points[i-1].x,points[i].z-points[i-1].z);
+      this.pathDots.forEach((dot,i)=>{let d=(i+1)*.75;dot.visible=!!this.target&&d<length;if(!dot.visible)return;for(let j=1;j<points.length;j++){const a=points[j-1],b=points[j],len=Math.hypot(b.x-a.x,b.z-a.z);if(d<=len){dot.position.set(a.x+(b.x-a.x)*d/len,.055,a.z+(b.z-a.z)*d/len);break;}d-=len;}});
+    }
+    zoomCamera(delta){this.zoom=root.GameExplore3D.clamp(this.zoom+delta,.65,1.35);}
     bind(){
-      this.el('#s3d-guide').onclick=()=>this.guide();this.el('#s3d-act').onclick=()=>this.openBattle();this.host.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{const a=b.dataset.tool;if(a==='read')this.showRead();else if(a==='camera'){this.yaw=.28;this.notice('鏡頭已回正。');}else if(a==='exit')this.exit();else this.help();});
+      this.el('#s3d-guide').onclick=()=>this.guide();this.el('#s3d-act').onclick=()=>this.interact();this.el('#s3d-run').onclick=()=>{this.running=!this.running;this.el('#s3d-run').setAttribute('aria-pressed',String(this.running));};this.host.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{const a=b.dataset.tool;if(a==='read')this.showRead();else if(a==='camera'){this.yaw=.28;this.pitch=.58;this.zoom=1;this.notice('鏡頭已回正。');}else if(a==='zoom-in')this.zoomCamera(-.1);else if(a==='zoom-out')this.zoomCamera(.1);else if(a==='exit')this.exit();else this.help();});
       const canvas=this.renderer.domElement;
-      this.listen(canvas,'pointerdown',e=>{if(this.panel)return;canvas.setPointerCapture(e.pointerId);this.drag={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,moved:0};});
-      this.listen(canvas,'pointermove',e=>{const d=this.drag;if(!d||d.id!==e.pointerId||this.panel)return;d.moved+=Math.abs(e.clientX-d.lastX);if(d.moved>5)this.yaw-=(e.clientX-d.lastX)*.006;d.lastX=e.clientX;});
-      this.listen(canvas,'pointerup',e=>{const d=this.drag;if(d&&d.id===e.pointerId&&d.moved<7&&!this.panel)this.pick(e);this.drag=null;});this.listen(canvas,'pointercancel',()=>{this.drag=null;});
+      this.listen(canvas,'pointerdown',e=>{if(this.panel)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);this.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});this.drag={id:e.pointerId,lastX:e.clientX,lastY:e.clientY,moved:0};if(this.pointers.size===2){const [a,b]=[...this.pointers.values()];this.pinch={distance:Math.hypot(a.x-b.x,a.y-b.y),zoom:this.zoom};this.drag.moved=100;}});
+      this.listen(canvas,'pointermove',e=>{const d=this.drag;if(!d||!this.pointers.has(e.pointerId)||this.panel)return;this.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(this.pointers.size===2){const [a,b]=[...this.pointers.values()],distance=Math.hypot(a.x-b.x,a.y-b.y);if(this.pinch)this.zoom=root.GameExplore3D.clamp(this.pinch.zoom*this.pinch.distance/Math.max(10,distance),.65,1.35);d.moved=100;return;}if(d.id!==e.pointerId)return;const dx=e.clientX-d.lastX,dy=e.clientY-d.lastY;d.moved+=Math.hypot(dx,dy);if(d.moved>5){this.yaw-=dx*.006;this.pitch=root.GameExplore3D.clamp(this.pitch+dy*.004,.36,1.05);}d.lastX=e.clientX;d.lastY=e.clientY;});
+      const release=e=>{const d=this.drag;if(e.type==='pointerup'&&d?.id===e.pointerId&&d.moved<7&&!this.panel)this.pick(e);this.pointers.delete(e.pointerId);this.pinch=null;this.drag=null;};for(const ev of ['pointerup','pointercancel','lostpointercapture'])this.listen(canvas,ev,release);
+      this.listen(canvas,'wheel',e=>{if(this.panel)return;e.preventDefault();this.zoomCamera(e.deltaY*.0006);},{passive:false});this.listen(canvas,'contextmenu',e=>e.preventDefault());
       this.listen(canvas,'webglcontextlost',e=>{e.preventDefault();this.target=null;this.showPanel('場景需要重新開啟','<p>3D繪圖暫時中斷，已答文印仍會保留。先返回地圖，之後可以再進入。</p>',[{label:'返回',action:()=>this.exit(true)}]);});
       this.listen(window,'resize',()=>this.resize());if(window.visualViewport)this.listen(window.visualViewport,'resize',()=>this.resize());
-      this.listen(window,'blur',()=>{this.keys={};this.joy={x:0,y:0};this.target=null;this.drag=null;this.resetStick();});
+      this.listen(window,'blur',()=>{this.keys={};this.joy={x:0,y:0};this.target=null;this.route=[];this.drag=null;this.pointers.clear();this.resetStick();});
       this.listen(document,'visibilitychange',()=>{if(document.hidden){this.keys={};this.joy={x:0,y:0};this.last=performance.now();this.resetStick();}});
       this.listen(document,'keydown',e=>this.key(e),true);this.listen(document,'keyup',e=>{delete this.keys[e.key.toLowerCase()];},true);
       const joy=this.el('.s3d-joystick');let stickId=null;
@@ -179,54 +208,51 @@
     }
     resetStick(){const knob=this.el('.s3d-joystick span');if(knob)knob.style.transform='translate(0,0)';}
     key(e){
-      if(this.disposed)return;const key=e.key.toLowerCase(),isMove=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(key);
+      if(this.disposed)return;const key=e.key.toLowerCase(),isMove=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift',' '].includes(key);
       if(key==='escape'){e.preventDefault();e.stopImmediatePropagation();if(this.panel)this.closePanel();else this.exit();return;}
       if(this.panel){if(key==='tab'){const f=[...this.el('.s3d-panel').querySelectorAll('button:not(:disabled),a')];if(f.length&&(e.shiftKey&&document.activeElement===f[0]||!e.shiftKey&&document.activeElement===f.at(-1))){e.preventDefault();(e.shiftKey?f.at(-1):f[0]).focus();}}if(['1','2','3','4'].includes(key)){const b=this.el(`[data-3d-answer="${'ABCD'[Number(key)-1]}"]`);if(b){e.preventDefault();b.click();}}if(isMove)e.preventDefault();e.stopImmediatePropagation();return;}
-      if(isMove){e.preventDefault();e.stopImmediatePropagation();this.keys[key]=true;this.target=null;}else if(key==='e'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)this.interact();}
+      if(isMove){e.preventDefault();e.stopImmediatePropagation();this.keys[key]=true;this.target=null;this.route=[];}else if(key==='e'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)this.interact();}else if(['q','r','+','-'].includes(key)){e.preventDefault();e.stopImmediatePropagation();if(key==='q')this.yaw+=.18;else if(key==='r')this.yaw-=.18;else this.zoomCamera(key==='+'?-.08:.08);}
     }
     resize(){if(this.disposed)return;const w=this.host.clientWidth,h=window.visualViewport?.height||innerHeight;this.host.style.height=h+'px';this.renderer.setSize(w,h);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.distance=w/h<.85?25:20;}
     get stage(){const i=this.o.questions.findIndex(q=>!this.done.has(q.id));return i<0?this.o.questions.length:i;}
-    get goal(){return this.points.find(p=>p.id===this.cfg.targets[Math.min(this.stage,this.cfg.targets.length-1)][0]);}
+    get goal(){return this.points.find(p=>p.id===this.foeId);}
     updateQuest(){
       const complete=this.stage>=this.o.questions.length;
-      this.el('#s3d-task').textContent=complete?'本章題目全部完成，可收回信物。':`直接對戰 · 第${this.stage+1} / ${this.o.questions.length}題，文章與考題同時顯示`;this.el('#s3d-progress').textContent=`${this.o.profile.name} · 文印 ${this.done.size}/${this.o.questions.length}${this.o.preview?' · 試玩不計分':` · 積分 ${this.o.getScore?.()??0}/1000 XP`}`;
+      this.el('#s3d-task').textContent=complete?'本章題目全部完成，可收回信物。':`自由探索，碰觸${this.foeLabel}進入閱讀對戰。`;this.el('#s3d-progress').textContent=`${this.o.profile.name} · 文印 ${this.done.size}/${this.o.questions.length}${this.o.preview?' · 試玩不計分':` · 積分 ${this.o.getScore?.()??0}/1000 XP`}`;
       this.marker.visible=!complete;
-      this.el('#s3d-guide').hidden=complete;this.el('#s3d-act').textContent=complete?'完成，返回':'開始對戰';
+      this.el('#s3d-guide').hidden=complete;this.el('#s3d-act').textContent=complete?'收回信物':'靠近後互動';if(this.contactRing)this.contactRing.visible=!complete;
       // Reconstruct durable scene outcomes from completed reading tasks.
       if(this.o.chapter.id==='C08'&&this.stage>=this.o.questions.length)this.setBattleComplete();if(this.o.chapter.id==='C04'&&this.stage>=1){this.migu=true;this.lightPath.forEach(p=>p.visible=true);}if(this.goal)this.marker.position.set(this.goal.x,0,this.goal.z);this.updateNear();
     }
     nearest(){let best=null,dist=3;for(const p of this.points){const d=Math.hypot(this.hero.position.x-p.x,this.hero.position.z-p.z);if(d<dist){dist=d;best=p;}}return best;}
-    updateNear(){const complete=this.stage>=this.o.questions.length;this.el('#s3d-near').textContent=complete?'本關題目全部完成。':'點「直接對戰」即可作答，場景可自由探索。';this.el('#s3d-act').disabled=!!this.panel;}
-    openBattle(){if(this.stage>=this.o.questions.length)this.finish();else this.showQuestion(this.o.questions[this.stage]);}
-    guide(){this.openBattle();}
+    updateNear(){const complete=this.stage>=this.o.questions.length,p=this.nearest(),distance=this.distanceToFoe(),text=complete?'本關已完成，可收回信物。':distance<=2.3?`${this.foeLabel}就在身邊 · 碰觸光圈或按E互動`:p?`靠近${p.label} · 可觀察`:`${this.foeLabel}約${Math.ceil(distance)}步外 · 碰觸光圈即可對戰`;if(text!==this.nearText){this.el('#s3d-near').textContent=text;this.nearText=text;}this.el('#s3d-act').disabled=!!this.panel||(!complete&&!p&&distance>2.3);this.el('#s3d-act').textContent=complete?'收回信物':distance<=2.3?'與神怪對戰':p?'觀察'+p.label:'靠近後互動';}
+    openBattle(){if(this.stage>=this.o.questions.length){this.finish();return true;}if(!this.engaged&&this.distanceToFoe()>2.3){this.notice('先走近神怪，碰觸光圈後就會進入對戰。');return false;}this.engaged=true;this.contactArmed=false;this.showQuestion(this.o.questions[this.stage]);return true;}
+    checkContact(){const state=root.GameExplore3D.contact(this.distanceToFoe(),this.contactArmed,!!this.panel||document.hidden||this.stage>=this.o.questions.length);this.contactArmed=state.armed;if(state.trigger){this.target=null;this.route=[];this.openBattle();}return state.trigger;}
+    guide(){if(this.stage>=this.o.questions.length)return;this.followFoe=this.navigate(this.foe.position.x,this.foe.position.z,.6);this.lastFollow=this.t;this.notice(`正前往${this.foeLabel}，碰觸後開戰；移動搖桿或按方向鍵可取消帶路。`);}
     pick(e){
       const r=this.renderer.domElement.getBoundingClientRect(),pointer=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),ray=new THREE.Raycaster();ray.setFromCamera(pointer,this.camera);
-      const hits=ray.intersectObject(this.floor);if(hits.length){const p=hits[0].point;if(Math.hypot(p.x,p.z)<14)this.target={x:p.x,z:p.z,stop:.2};}
+      const labels=ray.intersectObjects(this.points.map(p=>p.sprite));if(labels.length){const point=this.points.find(p=>p.sprite===labels[0].object);if(point){this.navigate(point.x,point.z,point.id===this.foeId ? .6 : 1.4,point.id===this.foeId?null:()=>this.interact());return;}}
+      const actors=this.foe?.userData.paperSprite?ray.intersectObject(this.foe.userData.paperSprite):[];if(actors.length){this.guide();return;}
+      const hits=ray.intersectObject(this.floor);if(hits.length){const p=hits[0].point;if(Math.hypot(p.x,p.z)<14)this.navigate(p.x,p.z);}
     }
     interact(){
-      if(this.panel)return;if(this.stage>=this.o.questions.length){this.finish();return;}const p=this.nearest();if(!p){this.notice('再靠近一點，就能看清線索。');return;}this.target=null;
+      if(this.panel)return;if(this.stage>=this.o.questions.length){this.finish();return;}if(this.distanceToFoe()<=2.3){this.openBattle();return;}const p=this.nearest();if(!p){this.notice('再靠近一點，就能看清線索。');return;}this.target=null;this.route=[];
       if(this.o.chapter.id==='C04')this.forestAction(p);else if(this.o.chapter.id==='C08')this.snakeAction(p);else this.ghostAction(p);
     }
+    observation(title,quote,note){this.showPanel(title,'<p>原文：'+esc(quote)+'</p><p>'+esc(note)+'</p><p class="s3d-note">自由觀察，不另加題、不回復生命值。</p>',[{label:'對照全文',action:()=>this.showRead(()=>this.observation(title,quote,note))},{label:'繼續探索',primary:true,action:()=>this.closePanel()}]);}
     forestAction(p){
-      const scenery={gui:['桂樹林 · 多桂','山上生長許多桂樹，對應選文的「多桂」。'],metal:['金屬礦 · 多金玉','岩層間分布金屬礦，對應選文的「多金玉」。'],jade:['玉石 · 多金玉','山徑兩側可見玉石露頭，對應選文的「多金玉」。']};
-      if(scenery[p.id]){this.showPanel(scenery[p.id][0],'<p>原文：「招搖之山，臨於西海之上，多桂，多金玉。」</p><p>'+esc(scenery[p.id][1])+'</p><p class="s3d-note">自由觀察，不另加題或加分。</p>',[{label:'繼續探索',primary:true,action:()=>this.closePanel()}]);return;}
-      if(p.id==='ape'){this.dialog('伏行人走的白耳獸','牠有猿猴般的外形，雙耳潔白；時而伏地，時而像人直立行走。原文：「其狀如禺而白耳，伏行人走。」這是自由觀察，不另計分。',()=>this.closePanel(),'繼續尋找植物');return;}
-      const info={migu:['迷穀 · 其華四照','原文：「其狀如穀而黑理，其華四照。其名曰迷穀，佩之不迷。」'],zhuyu:['祝餘 · 青色的花','原文：「其狀如韭而青華，其名曰祝餘，食之不飢。」'],ordinary:['山林中的草木','選文未交代這些普通草木有特殊功能。']};
-      if(!info[p.id])return;
-      const actions=[{label:'收起觀察',action:()=>this.closePanel()}];
-      if(this.stage===0)actions.push({label:'試著佩戴',primary:true,action:()=>{if(p.id==='migu'){this.migu=true;this.lightPath.forEach(l=>l.visible=true);this.dialog('迷林有了方向','光路是遊戲呈現；「佩之不迷」是原文依據。接著作答原有單題。',()=>this.showQuestion(this.o.questions[0]));}else this.dialog('再核對功能','這件物品沒有「佩之不迷」的記載。',()=>this.closePanel(),'繼續尋找');}});
-      if(this.stage===1)actions.push({label:'統整補給與行走計畫',primary:true,action:()=>{if(p.id==='zhuyu')this.dialog('飢餓難行，如何應對','旅人感到飢餓，且快走不動了。請核對選文，先找出解決飢餓的方法，再找出提升奔走能力的方法。',()=>this.showQuestion(this.o.questions[1]));else this.dialog('再找解除飢餓的植物','辨路物品已找到，再找寫有「食之不飢」的植物，接著統整補給與奔走的需求。',()=>this.closePanel(),'繼續尋找');}});
-      this.showPanel(info[p.id][0],'<p>'+esc(info[p.id][1])+'</p><p class="s3d-note">'+(this.stage===0?'目標：找到能幫忙辨路的物品。':'目標：把飢餓與奔走兩項需求一起考慮。')+'</p>',actions);
+      if(p.id==='ape'){this.openBattle();return;}
+      const info={gui:['桂樹林','招搖之山，臨於西海之上，多桂，多金玉。','山上長著茂密的桂樹。'],metal:['金屬礦','多桂，多金玉。','岩層之間可以看見金屬礦露頭。'],jade:['玉石','多桂，多金玉。','山徑旁蘊藏著玉石。'],migu:['迷穀','其狀如穀而黑理，其華四照，其名曰迷穀，佩之不迷。','黑色木紋與花朵光芒，是辨認迷穀的線索。'],zhuyu:['祝餘','其狀如韭而青華，其名曰祝餘，食之不飢。','葉如韭菜、開青色花。故事中的特殊功能以原文為準。'],ordinary:['山林草木','招搖之山，臨於西海之上。','這些草木是場景點綴，選文未記載其特殊能力。']};
+      if(p.id==='migu'){this.migu=true;this.lightPath.forEach(l=>l.visible=true);}if(info[p.id])this.observation(...info[p.id]);
     }
     snakeAction(p){
-      if(this.stage===3){this.dialog('核對巨蛇圖鑑','繪師想依原文記錄大蛇的頭部比例。請重讀形貌描寫，再檢查繪製規格；模型只作示意。',()=>this.showQuestion(this.o.questions[3]),'核對圖鑑');return;}
-      if(p.id==='snake'){this.dialog('形象描寫與故事寫法','原文以「頭大如穀倉，目如二尺鏡」描寫大蛇，也讓成年官吏與少女李寄形成對比。模型只作示意，作答仍以完整選文為準。',()=>this.stage===2?this.showQuestion(this.o.questions[2]):this.closePanel(),this.stage===2?'評析故事寫法':'回到場景');return;}
-      if(p.id==='bait'){if(this.stage===0){this.dialog('先讀李寄的話','先找李寄，核對她對父母說了什麼。',()=>this.closePanel(),'返回觀察');return;}if(this.stage===1){this.battlePanel();return;}this.dialog('協作已完成','蜜餅誘蛇、獵犬牽制，李寄從後斫蛇。這段順序練習不另計分。',()=>this.closePanel(),'回到場景');return;}
-      if(p.id==='liji'){
-        if(this.stage===0)this.dialog('李寄對父母說的話','原文：「父母無德，惟生六女，無有一男，雖有如無。」讀完整段，辨認話語呈現的性別觀念；分析觀念不等於認同它。',()=>this.showQuestion(this.o.questions[0]));
-        else if(this.stage===1)this.dialog('李寄的準備','父母始終不讓李寄前來，她仍自行出發，請來好劍與咋蛇犬。先協助安排制蛇動作，再核對她的行動。',()=>this.battlePanel(),'協助布置戰術');
-        else this.dialog('讀完故事，再看寫法','把大蛇的描寫、除害順序，以及官吏和李寄的反應一起閱讀。哪些寫法有原文依據？',()=>this.showQuestion(this.o.questions[2]));
-      }
+      if(p.id==='snake'){this.openBattle();return;}
+      if(p.id==='liji')this.observation('李寄與咋蛇犬','寄乃告請好劍及咋蛇犬。','李寄先準備好劍與犬，之後才前往蛇穴。走近大蛇即可進入本關閱讀對戰。');
+      else if(p.id==='bait')this.observation('蜜漿糕餅','先將數石糕餅，用蜜漿灌之，以置穴口。','李寄用糕餅引蛇；犬與好劍也在她的計畫之中。');
+    }
+    ghostAction(p){
+      if(p.id==='king'){this.openBattle();return;}
+      const info={residents:['鬼國居民','見人皆揖之，而人皆不見己。','仔細辨認原文中行禮與不回應的動作各由誰做。'],shaman:['巫者','陽氣逼人','這是故事中的神怪設定；居民、巫者與鬼王的反應，要回到完整選文核對。'],record:['歸途書案','鬼國','書案保存本篇選文。走近鬼王，就會開啟本關閱讀對戰。']};if(info[p.id])this.observation(...info[p.id]);
     }
     battlePanel(message=''){if(this.battleFinished){this.dialog('李寄斫蛇成功','蜜餅先引蛇，犬就囓咋，李寄從後斫蛇。順序練習不另計分；接著依完整選文理解李寄的行動。',()=>this.showQuestion(this.o.questions[1]));return;}const steps=['蜜餅引蛇','放犬囓咋','李寄從後斫蛇'];this.showPanel('與李寄協作',`<p>你負責判斷時機，由李寄持劍斬蛇。依選文安排三個動作。</p><ol class="s3d-sequence">${steps.map((s,i)=>`<li class="${i<this.sequence.length?'done':''}">${i<this.sequence.length?'✓ '+esc(s):'待安排'}</li>`).join('')}</ol><p class="s3d-note">${esc(message||'這是戰術練習，不另加題數；完成後再修復本章文印。')}</p>`,[{label:'先回場景',action:()=>this.closePanel()},...['放置蜜餅','放出獵犬','示意李寄揮劍'].map((label,i)=>({label,action:()=>this.battle(i)}))]);}
     battle(i){
@@ -239,13 +265,6 @@
       if(i===2)this.battleFinished=true;
     }
     setBattleComplete(){if(!this.snake)return;this.snake.rotation.z=-.3;this.snake.scale.y=.62;this.liji.position.set(2.8,0,-1.6);const p=this.points.find(p=>p.id==='liji');if(p){p.x=2.8;p.z=-1.6;p.sprite.position.set(2.8,2.6,-1.6);}this.dog.position.set(2,0,-2.6);this.baitGroup.visible=true;this.sequence=[0,1,2];this.battleFinished=true;}
-    ghostAction(p){
-      if(this.stage===3){if(p.id==='shaman')this.dialog('改編臺詞審查','劇組改寫了巫者的臺詞。請以原文為依據，判斷改編對來客意圖和處置的描寫是否恰當。',()=>this.showQuestion(this.o.questions[3]),'審查臺詞');else this.dialog('還有一段改編待核對','請再向巫者核對原文，完成最後一道改編審查文印。',()=>{this.closePanel();this.target={x:4,z:-3,stop:1.8};},'前往巫者');return;}
-      if(p.id==='residents'){this.dialog('你看得見，他們卻沒回頭','青州客向城而去、見人皆揖之；到了城門，他向守門者行禮，對方「亦不應」。辨認這些動作各由誰做，再閱讀原題。',()=>this.showQuestion(this.o.questions[0]));return;}
-      if(p.id==='king'){this.kingIll=true;this.sick.visible=true;this.dialog('王座前的異變','你靠近王座，鬼王忽然不適。你尚未知道原因，先去找巫者問清楚。',()=>{this.closePanel();this.target={x:4,z:-3,stop:1.8};},'去找巫者');return;}
-      if(p.id==='shaman'){if(this.stage===0){this.dialog('先看市集的異樣','巫者請你先觀察：你能看見居民，他們能看見你嗎？',()=>this.closePanel(),'繼續觀察');return;}if(!this.kingIll){this.dialog('先查看王座','巫者：「請先到王座外看看，事情的先後也是線索。」',()=>{this.closePanel();this.target={x:0,z:-8,stop:2.1};},'前往王座');return;}this.dialog('巫者解惑','巫者指出：你是陽間人，陽氣逼人，才使鬼王生病。你並無惡意，因此備食物與車馬，送你離開。這是故事中的神怪設定。',()=>this.showQuestion(this.o.questions[1]));return;}
-      if(p.id==='record'){if(this.stage<2){this.dialog('歸途尚有疑問','先釐清居民是否看得見你，以及鬼王生病的原因，再整理見聞。',()=>this.closePanel(),'收起書頁');return;}this.dialog('異聞從誰口中傳來？','故事末尾交代人物、見聞與轉述來源。這些姓名如何影響讀者對敘述的看法？回到完整書頁，找出作者的安排。',()=>this.showQuestion(this.o.questions[2]));}
-    }
     dialog(title,body,next,label='修復閱讀文印'){this.showPanel(title,`<p>${esc(body)}</p>`,[{label:'查看原文',action:()=>this.showRead(()=>this.dialog(title,body,next,label))},{label,primary:true,action:next}]);}
     showRead(after){const c=this.o.chapter;this.showPanel(c.title+' · 選文',`<div class="s3d-source">${esc(c.source.exam)} 第${esc(c.source.question_numbers)}題<br>${esc(c.source.literary_source)}</div><div class="s3d-reading">${readingMarkup(c)}</div><p class="s3d-note">${esc(c.reading.mode)}。場景與角色對話為遊戲改寫；作答以選文為準。</p>`,[{label:'收起全文',primary:true,action:()=>{this.read=true;this.o.onRead?.();if(after)after();else this.closePanel();}}]);}
     showQuestion(q){
@@ -281,24 +300,33 @@
       this.keys={};this.joy={x:0,y:0};this.target=null;this.drag=null;this.resetStick();this.panel={title};this.el('.s3d-tools').inert=true;this.el('.s3d-prompt').inert=true;this.host.classList.add('has-panel');this.host.querySelectorAll('.s3d-tools button, .s3d-prompt button').forEach(b=>b.disabled=true);
       const host=this.el('.s3d-panel-root');host.hidden=false;host.innerHTML=`<section class="s3d-panel" role="dialog" aria-modal="true" aria-labelledby="s3d-panel-title"><header><div>${question?'':`<span class="s3d-kicker">${esc(this.cfg.name)}</span>`}<h2 id="s3d-panel-title">${esc(title)}</h2></div><button class="s3d-panel-close" aria-label="收起視窗">×</button></header><div class="s3d-panel-body">${body}</div><footer>${actions.map((a,i)=>`<button data-panel-action="${i}" class="${a.primary?'s3d-primary':''}">${esc(a.label)}</button>`).join('')}</footer></section>`;host.querySelector('.s3d-panel-close').onclick=()=>this.closePanel();host.querySelectorAll('[data-panel-action]').forEach(b=>b.onclick=()=>actions[Number(b.dataset.panelAction)].action());root.GameBattle?.bind(host);host.querySelector('footer button')?.focus({preventScroll:true});
     }
-    closePanel(){this.panel=null;this.el('.s3d-tools').inert=false;this.el('.s3d-prompt').inert=false;this.el('.s3d-panel-root').hidden=true;this.el('.s3d-panel-root').innerHTML='';this.host.classList.remove('has-panel');this.host.querySelectorAll('.s3d-tools button, .s3d-prompt button').forEach(b=>b.disabled=false);this.updateNear();this.el('#s3d-guide').focus({preventScroll:true});}
-    help(){this.showPanel('在書中幻境行走','<p>WASD或方向鍵移動，E與靠近的角色互動。也能點選地面行走，拖曳畫面左右轉動視角；手機左下角有移動搖桿。</p><p>「直接對戰」立即顯示文章與考題，不必先找線索；場景可自由探索。按「正視」回正鏡頭，「書頁」隨時閱讀選文。</p><p>Esc收起視窗；在場景中按Esc可返回。作答時移動與鏡頭會暫停。</p>',[{label:'知道了，繼續探索',primary:true,action:()=>this.closePanel()}]);}
+    closePanel(){this.panel=null;this.engaged=false;if(this.distanceToFoe()<=3.4)this.contactArmed=false;this.el('.s3d-tools').inert=false;this.el('.s3d-prompt').inert=false;this.el('.s3d-panel-root').hidden=true;this.el('.s3d-panel-root').innerHTML='';this.host.classList.remove('has-panel');this.host.querySelectorAll('.s3d-tools button, .s3d-prompt button').forEach(b=>b.disabled=false);this.updateNear();this.el('#s3d-guide').focus({preventScroll:true});}
+    help(){this.showPanel('在書中幻境行走','<p>點地面自動繞過樹木與岩石；WASD、方向鍵或左下搖桿也能移動。按住Shift或點「快走」可加快腳步。</p><p>拖曳畫面可以左右旋轉、上下調整視角；滾輪、雙指縮放或＋／－按鈕可拉近與拉遠。Q、R可轉鏡頭，「正視」還原視角。</p><p>碰觸神怪的金色光圈後，才開啟原有的文章與閱讀對戰。「尋找妖怪」會帶你走過去，不會跳過路程；草木、人物可自由觀察。重讀文章不回血。</p><p>Esc收起視窗；在場景中按Esc可返回總地圖。作答時移動與鏡頭會暫停，關閉對戰後不會立刻重複觸發。</p>',[{label:'知道了，繼續探索',primary:true,action:()=>this.closePanel()}]);}
     notice(msg){const n=this.el('.s3d-notice');n.textContent=msg;n.classList.add('visible');clearTimeout(this.noticeTimer);this.noticeTimer=setTimeout(()=>n.classList.remove('visible'),4200);}
     finish(){this.showPanel('把異聞帶回書頁',`<p>${esc(this.o.profile.name)}，這裡的${this.o.questions.length}道文印已全部修復。</p><p>${esc(this.o.preview?'你可以返回封面試玩其他3D場景，再建立正式旅程。':'返回後即可收回散頁與信物，繼續前往下一則異聞。')}</p>`,[{label:'留在場景看看',action:()=>this.closePanel()},{label:this.o.preview?'返回封面':'收回信物',primary:true,action:()=>this.exit()}]);}
-    exit(failed=false){if(this.disposed)return;const opts=this.o;this.destroy();active=null;opts.onClose?.({complete:this.stage>=opts.questions.length,failed});}
+    exit(failed=false){if(this.disposed)return;const opts=this.o;if(this.hero)opts.onExploreState?.({x:this.hero.position.x,z:this.hero.position.z,yaw:this.yaw,pitch:this.pitch,zoom:this.zoom});this.destroy();active=null;opts.onClose?.({complete:this.stage>=opts.questions.length,failed});}
     move(dt){
+      if(this.followFoe&&this.target&&this.t-(this.lastFollow??0)>.45){this.lastFollow=this.t;const f=this.foe.position;if(Math.hypot(f.x-this.target.x,f.z-this.target.z)>.5){const route=root.GameExplore3D.path(this.hero.position,f,this.blockers);if(route.length){this.route=route;this.target.x=f.x;this.target.z=f.z;this.destinationMarker.position.set(f.x,.065,f.z);}}}
       let x=(this.keys.d||this.keys.arrowright?1:0)-(this.keys.a||this.keys.arrowleft?1:0)+this.joy.x,z=(this.keys.s||this.keys.arrowdown?1:0)-(this.keys.w||this.keys.arrowup?1:0)+this.joy.y;
-      const p=this.hero.position;if(this.target){const dx=this.target.x-p.x,dz=this.target.z-p.z,len=Math.hypot(dx,dz);if(len>this.target.stop){x=dx/len;z=dz/len;}else{this.target=null;this.notice('已抵達，按 E 或「與線索互動」。');}}
+      const p=this.hero.position;if(this.target){while(this.route.length>1&&Math.hypot(this.route[0].x-p.x,this.route[0].z-p.z)<.25)this.route.shift();const next=this.route[0]||this.target,dx=next.x-p.x,dz=next.z-p.z,len=Math.hypot(dx,dz),stop=this.route.length<=1?this.target.stop:.16;if(len>stop){x=dx/len;z=dz/len;}else{const arrival=this.target.arrival;this.target=null;this.route=[];x=z=0;arrival?.();}}
       else{const rx=x*Math.cos(this.yaw)+z*Math.sin(this.yaw),rz=-x*Math.sin(this.yaw)+z*Math.cos(this.yaw);x=rx;z=rz;}
-      const len=Math.hypot(x,z);this.walking=len>.08;if(!this.walking)return;const speed=4.5*dt/Math.max(1,len),nx=p.x+x*speed,nz=p.z+z*speed;
-      if(Math.hypot(nx,nz)>14.2){this.target=null;return;}if(this.blockers.some(b=>Math.hypot(nx-b.x,nz-b.z)<b.r+.25)){this.target=null;return;}p.x=nx;p.z=nz;this.hero.rotation.y=Math.atan2(-x,-z);this.hero.position.y=this.reduced?0:Math.abs(Math.sin(this.t*10))*.065;
+      const len=Math.hypot(x,z);this.walking=len>.08;if(!this.walking){p.y=0;return;}const speed=(this.running||this.keys.shift?6.8:4.5)*dt/Math.max(1,len),next=root.GameExplore3D.slide(p,x*speed,z*speed,this.blockers),moved=Math.hypot(next.x-p.x,next.z-p.z);p.x=next.x;p.z=next.z;this.walking=moved>.0005;const angle=Math.atan2(-x,-z),delta=Math.atan2(Math.sin(angle-this.hero.rotation.y),Math.cos(angle-this.hero.rotation.y));this.hero.rotation.y+=delta*(1-Math.exp(-12*dt));p.y=this.reduced?0:Math.abs(Math.sin(this.t*(this.running?15:11)))*.065;
+    }
+    animateActors(dt){
+      const free=!this.panel,far=this.distanceToFoe()>4.6;
+      if(!this.reduced&&free){
+        for(const [g,home] of this.actorHomes){if(g===this.foe&&far&&this.stage<this.o.questions.length){const radius=this.foeId==='ape'?3.8:this.foeId==='snake'?.28:.18,desired={x:home.x+Math.sin(this.t*.65)*radius,z:home.z+Math.cos(this.t*.55)*radius*.6},dx=desired.x-g.position.x,dz=desired.z-g.position.z,len=Math.hypot(dx,dz),speed=Math.min(1,dt*(this.foeId==='ape'?2.2:.5)/Math.max(.001,len)),next=root.GameExplore3D.slide(g.position,dx*speed,dz*speed,this.blockers);g.position.x=next.x;g.position.z=next.z;}if(g===this.king)g.position.y=home.y+Math.sin(this.t*1.8)*.07;}
+        (this.residents||[]).forEach((g,i)=>{const h=this.actorHomes.get(g);g.position.x=h.x+Math.sin(this.t*.45+i)*.42;g.position.z=h.z+Math.cos(this.t*.38+i)*.28;});
+      }
+      const goal=this.goal;if(goal){goal.x=this.foe.position.x;goal.z=this.foe.position.z;goal.sprite.position.x=goal.x;goal.sprite.position.z=goal.z;this.marker.position.set(goal.x,.015,goal.z);}
+      this.contactRing.position.set(this.foe.position.x,.07,this.foe.position.z);this.contactRing.material.opacity=this.reduced?.65:.55+Math.sin(this.t*2.6)*.12;
+      if(!this.reduced&&free)for(const [i,g] of [this.hero,...this.actorHomes.keys()].entries()){if(!g?.userData?.paperSprite||(g===this.snake&&this.battleFinished))continue;const u=g.userData,wave=Math.sin(this.t*(g===this.hero&&this.walking?10:2)+i);u.paperSprite.scale.set(u.paperWidth*(1-wave*.006),u.paperHeight*(1+wave*.012),1);u.paperSprite.material.rotation=wave*(g===this.hero&&this.walking?.035:.014);}
+    }
+    updateCamera(dt){
+      if(this.panel&&this.cameraReady)return;const p=this.hero.position,blend=this.reduced?1:1-Math.exp(-8*dt);this.cameraFocus.lerp(new THREE.Vector3(p.x-Math.sin(this.yaw)*2,1.25,p.z-Math.cos(this.yaw)*2),blend);this.renderYaw+=Math.atan2(Math.sin(this.yaw-this.renderYaw),Math.cos(this.yaw-this.renderYaw))*blend;const d=this.distance*this.zoom,h=Math.cos(this.pitch)*d,at=this.cameraFocus,desired=new THREE.Vector3(at.x+Math.sin(this.renderYaw)*h,at.y+Math.sin(this.pitch)*d,at.z+Math.cos(this.renderYaw)*h);if(!this.cameraReady)this.camera.position.copy(desired);else this.camera.position.lerp(desired,blend);this.camera.lookAt(at);this.cameraReady=true;
     }
     frame(now){
-      if(this.disposed)return;const dt=Math.min(.1,(now-this.last)/900);this.last=now;this.t+=dt;if(!this.panel&&!document.hidden)this.move(dt);
-      const p=this.hero.position,look=new THREE.Vector3(p.x,1.2,p.z-2.5),d=this.distance;this.camera.position.set(p.x+Math.sin(this.yaw)*d,12,p.z+Math.cos(this.yaw)*d);this.camera.lookAt(look);
-      if(!this.reduced){this.markerGem.position.y=2.7+Math.sin(this.t*2)*.14;this.markerGem.rotation.y=this.t*.6;this.sparkles.forEach((s,i)=>s.position.y=.5+(i%7)*.45+Math.sin(this.t+i)*.12);if(this.ape)this.ape.rotation.y=Math.sin(this.t*.3)*.2;if(this.sick?.visible&&this.o.chapter.id==='C09'){this.sick.position.x=Math.sin(this.t*2)*.5;this.king.rotation.z=Math.sin(this.t*3)*.05;}}
-      if(!this.reduced&&!this.panel&&!document.hidden)for(const [i,g] of [this.hero,this.ape,this.snake,this.dog,this.liji,this.king,this.shaman,...(this.residents||[])].entries()){if(!g?.userData.paperSprite||(g===this.snake&&this.battleFinished))continue;const u=g.userData,wave=Math.sin(this.t*2+i);u.paperSprite.scale.set(u.paperWidth*(1-wave*.006),u.paperHeight*(1+wave*.018),1);u.paperSprite.material.rotation=wave*.018;}
-      this.updateNear();this.renderer.render(this.scene,this.camera);this.raf=requestAnimationFrame(this.frame);
+      if(this.disposed)return;const dt=Math.min(.05,Math.max(0,(now-this.last)/1000));this.last=now;if(!document.hidden){if(!this.panel){this.t+=dt;this.move(dt);}this.animateActors(dt);for(const wind of this.windUniforms||[]){wind.time.value=this.t;wind.strength.value=this.reduced?0:1;}if(!this.panel)this.checkContact();this.updateCamera(dt);if(!this.reduced&&!this.panel){this.markerGem.position.y=2.7+Math.sin(this.t*2)*.14;this.markerGem.rotation.y=this.t*.6;this.sparkles.forEach((s,i)=>s.position.y=.5+(i%7)*.45+Math.sin(this.t+i)*.12);}this.destinationMarker.visible=!!this.target;this.drawRoute();this.updateNear();this.renderer.render(this.scene,this.camera);}this.raf=requestAnimationFrame(this.frame);
     }
     destroy(){
       if(this.disposed)return;this.disposed=true;cancelAnimationFrame(this.raf);clearTimeout(this.noticeTimer);this.listeners.forEach(fn=>fn());const textures=new Set(),geometries=new Set(),materials=new Set();this.scene?.traverse(obj=>{if(obj.geometry)geometries.add(obj.geometry);if(obj.material)for(const m of Array.isArray(obj.material)?obj.material:[obj.material]){materials.add(m);if(m.map)textures.add(m.map);}});textures.forEach(t=>t.dispose());geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());this.renderer?.dispose();this.renderer?.forceContextLoss();this.host.remove();document.body.classList.remove('in-3d');this.background?.forEach(({el,inert})=>el.inert=inert);this.prevFocus?.isConnected&&this.prevFocus.focus({preventScroll:true});
