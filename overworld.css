@@ -49,3 +49,9 @@
 .hero-copy h1{font-size:clamp(43px,4.7vw,70px);line-height:1.4;text-shadow:0 1px #fff8e7}
 .hero-intro{font-size:19px;color:#274536}.hero-foot{color:#3d5946}.character-card{background:#fff9ebf5;border-color:#cab785}
 @media(max-width:650px){.cover-art:after{background:linear-gradient(180deg,#fff7e64d,#f7efdca8 42%,#f3e7d055)}.hero-copy{padding:16px 18px 20px;margin-bottom:18px}.hero-copy h1{font-size:38px}.hero-intro{font-size:16px}.access-code-field{margin-top:14px;padding-top:12px}}
+
+.brand span{font-size:14px;line-height:1.6;letter-spacing:.06em;max-width:380px}
+.prologue-layout{display:grid;grid-template-columns:minmax(150px,260px) minmax(0,1fr);gap:24px;align-items:center}
+.prologue-taotie{width:100%;max-height:350px;object-fit:contain;filter:drop-shadow(0 7px 6px #2c46322b)}
+.prologue-story{white-space:pre-line;font:600 21px/1.9 var(--serif);margin:0}
+@media(max-width:650px){.brand span{font-size:11px;line-height:1.65;letter-spacing:.015em;max-width:190px}.prologue-layout{grid-template-columns:1fr;gap:12px}.prologue-taotie{max-height:180px}.prologue-story{font-size:18px;line-height:1.8}}

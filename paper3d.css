@@ -27,3 +27,11 @@
  .paper-diorama #s3d-act{flex-basis:100%}.paper-diorama #s3d-run{flex:1}.paper-diorama #s3d-guide{flex:2}
 }
 @media(max-height:520px) and (min-width:701px){.paper-diorama .s3d-objective{width:300px;padding:8px 12px}.paper-diorama .s3d-objective p{font-size:12px}.paper-diorama .s3d-tools button{padding:5px 9px}.paper-diorama .s3d-joystick{width:84px;height:84px;bottom:18px}.paper-diorama .s3d-prompt{bottom:15px}}
+
+.paper-diorama .s3d-tools .s3d-camera-toggle{display:none}
+@media(max-width:700px){
+ .paper-diorama .s3d-tools{grid-template-columns:repeat(3,44px);max-width:145px;gap:4px}
+ .paper-diorama .s3d-tools [data-tool="read"]{order:0}.paper-diorama .s3d-tools .s3d-camera-toggle{display:block;order:1}.paper-diorama .s3d-tools [data-tool="exit"]{order:2}
+ .paper-diorama .s3d-tools [data-tool="camera"],.paper-diorama .s3d-tools [data-tool="zoom-in"],.paper-diorama .s3d-tools [data-tool="zoom-out"],.paper-diorama .s3d-tools [data-tool="help"]{display:none;order:3}
+ .paper-diorama.camera-tools-open .s3d-tools [data-tool]{display:block}
+}
