@@ -37,3 +37,8 @@
   .overworld-utility button{padding:5px 6px}
 }
 @media(prefers-reduced-motion:reduce){.opening-scene{filter:none}}
+@media(max-height:600px){
+  .modal[data-screen="intro"] .modal-head{padding:8px 15px}.modal[data-screen="intro"] .modal-head h2{font-size:20px}.modal[data-screen="intro"] .modal-head .eyebrow{margin-bottom:4px}
+  .modal[data-screen="intro"] .modal-actions{display:flex;flex-wrap:nowrap;padding:8px 12px;gap:6px}.modal[data-screen="intro"] .modal-actions .button{flex:1;min-height:42px;font-size:12px;padding:6px}.modal[data-screen="intro"] #enter-world{flex:1.6}
+  .opening-caption{min-height:60px;padding:9px 15px;font-size:17px;line-height:1.55}.opening-story-details{padding:5px 15px}.opening-timeline{padding:4px 15px}
+}

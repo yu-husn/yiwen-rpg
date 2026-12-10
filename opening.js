@@ -95,7 +95,7 @@
     function replayFilm(){elapsed=0;phase='';play();}
     function seekTo(value){elapsed=clamp(value,0,duration);last=null;paint();}
     build();paint();
-    listen(toggle,'click',()=>paused?play():pause());listen(replay,'click',replayFilm);listen(seek,'input',e=>{pause();seekTo(e.target.value);});
+    listen(toggle,'click',()=>paused?play():pause());listen(replay,'click',replayFilm);listen(seek,'input',e=>{const value=e.target.value;pause();seekTo(value);});
     listen(doc,'visibilitychange',()=>{last=null;});
     listen(root,'resize',()=>{if(mobile!==(host.clientWidth<600)){build();paint();}});
     raf=root.requestAnimationFrame(frame);
