@@ -1,9 +1,9 @@
 {
-  "release": "3.8.0-A-Taotie-Opening",
+  "release": "3.8.1-A-Taotie-Story",
   "date": "2026-12-10",
   "chapters": 10,
   "questions": 30,
   "maxXP": 1000,
-  "images": 61,
-  "imageBytes": 24619792
+  "images": 63,
+  "imageBytes": 29005950
 }

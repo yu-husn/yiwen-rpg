@@ -1,6 +1,10 @@
 .modal[data-screen="intro"]{width:min(1050px,100%)}
 .modal[data-screen="intro"] .modal-body{padding:0;overflow:auto;background:#e4d7b8}
-.opening-film{position:relative;width:100%;overflow:hidden;background:#cbb88d;aspect-ratio:1000/620;isolation:isolate}
+.opening-film{position:relative;width:100%;overflow:hidden;background:#cbb88d;aspect-ratio:1000/620;max-height:calc(100svh - 330px);isolation:isolate}
+.opening-preface{display:grid;grid-template-columns:minmax(150px,260px) 1fr;gap:28px;padding:30px;align-items:center;background:radial-gradient(ellipse at 15% 40%,#fff7dc,#e7dcc0);min-height:310px}
+.opening-preface img{display:block;max-height:330px;max-width:100%;margin:auto;object-fit:contain;filter:drop-shadow(0 8px 5px #3e49312c)}
+.opening-preface p{font:700 21px/1.95 var(--serif);white-space:pre-line;margin:0 0 18px}
+.opening-preface p:last-child{font-size:18px;color:#526c4d}
 .opening-scene{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 2px #2d332c22)}
 .opening-scene [data-opening-part="beast"]{filter:drop-shadow(0 7px 5px #352c2255)}
 .opening-scene [data-opening-part="hero"],.opening-scene [data-opening-part="arrived-hero"]{filter:drop-shadow(0 4px 3px #24352d44)}
@@ -17,9 +21,9 @@
 .modal[data-screen="intro"] .modal-actions .button{min-height:44px;padding:9px 14px}
 .player-cluster{min-width:175px}.player-cluster span{white-space:normal}
 .overworld-utility>div{flex-wrap:wrap;justify-content:flex-end}
-[data-overworld-glow] small{display:block;font-size:11px;line-height:1.5;font-weight:600}
 @media(max-width:650px){
   .opening-film{aspect-ratio:760/650}
+  .opening-preface{grid-template-columns:1fr;gap:10px;padding:16px 20px;min-height:0}.opening-preface img{max-height:140px}.opening-preface p{font-size:18px;line-height:1.85}.opening-preface p:last-child{font-size:16px}
   .modal[data-screen="intro"] .modal-head{padding:12px 15px 9px}
   .modal[data-screen="intro"] .modal-head h2{font-size:21px}
   .opening-caption{padding:12px 16px;min-height:85px;font-size:18px;line-height:1.65}
@@ -29,7 +33,7 @@
   .modal[data-screen="intro"] #enter-world{grid-column:1/-1}
   .modal[data-screen="intro"] .modal-actions .button{font-size:13px;padding:8px;min-width:0}
   .player-cluster{min-width:145px}.player-cluster span{max-width:145px;font-size:10px;line-height:1.4}
-  .overworld-utility>div{display:grid;grid-template-columns:1fr 1.2fr 1fr;width:100%}
+  .overworld-utility>div{display:grid;grid-template-columns:1fr 1fr;width:100%}
   .overworld-utility button{padding:5px 6px}
 }
 @media(prefers-reduced-motion:reduce){.opening-scene{filter:none}}

@@ -51,7 +51,7 @@
     $('#quest-text').textContent=model.claimed?'走向右側書頁傳送門，前往下一則異聞':model.ready?'本關題目全部完成，可收回這張故事書頁與信物':`與${GameBattle.info(c).name}對戰，完成剩下的${c.q.filter(id=>!s.answered.includes(id)).length}題；文章會直接顯示`;
     $('#interact-label').textContent=s.claimed.length===10?'打開歸途之門':model.freeSelection&&model.claimed?'自由選擇下一關':model.ready?'收回信物，點亮異境':(Special3D.has(c.id)?'探索第':'挑戰第')+(s.chapter+1)+'關 · '+c.title;world?.sync(s,s.chapter);
   }
-  function near(kind){const labels={npc:model?.claimed?'前往下一關':`與${model?GameBattle.info(model.chapter).name:'神怪'}對戰`,book:'打開異境圖鑑',shop:'逛旅途商店',portal:model?.claimed?'進入書頁傳送門':'查看封閉的傳送門',east:'收集獎勵光點',west:'收集獎勵光點'};$('#interact-label').textContent=kind?.startsWith('creature:')?'觀察'+root.GAME_MAP_ART.creatures[kind.slice(9)].label:labels[kind]||'尋找任務角色';}
+  function near(kind){const labels={npc:model?.claimed?'前往下一關':`與${model?GameBattle.info(model.chapter).name:'神怪'}對戰`,book:'打開異境圖鑑',shop:'逛旅途商店',portal:model?.claimed?'進入書頁傳送門':'查看封閉的傳送門'};$('#interact-label').textContent=kind?.startsWith('creature:')?'觀察'+root.GAME_MAP_ART.creatures[kind.slice(9)].label:labels[kind]||'尋找任務角色';}
   function enterChapterMap(){
     clearModals();if(!model.state.prologueComplete){if(model.completedCount===0&&model.state.claimed.length===0){hud();intro(true);return;}model.startStory();}
     if(!model.freeSelection&&model.claimed&&model.state.chapter<C.chapters.length-1){model.advance();return;}
@@ -82,18 +82,23 @@
   }
   function intro(first=true){
     model.see();const art=root.GAME_MAP_ART?.creatures?.taotie,figure=art?'<img class="prologue-taotie" src="'+art.data+'" alt="紙雕饕餮，張口引領旅人進入萬象國">':'';
-    const spec={kind:'intro',kicker:'序章 · 饕餮與異聞錄',title:'饕餮張口，落入萬象國',body:'<div class="opening-film" id="opening-film">'+(root.GameOpening?'':figure)+'</div><p class="opening-caption" data-opening-caption role="status" aria-live="polite">'+esc(model.state.profile.name)+'翻開《異聞錄》……</p><div class="opening-timeline"><input type="range" min="0" max="12000" step="100" value="0" aria-label="開場動畫進度" data-opening-seek><output data-opening-time>0 / 12秒</output></div><details class="opening-story-details"><summary>閱讀完整開場故事與任務</summary><p class="prologue-story">'+esc(text(C.opening))+'</p><p>完成十關，找回十張故事書頁，才能開啟返家的門。共30道閱讀題，滿分1000 XP（經驗值）；開場不計分。</p></details>',footer:'<button type="button" class="button secondary" data-opening-toggle>暫停動畫</button><button type="button" class="button subtle" data-opening-replay>重播動畫</button>'+button('prologue-read','認識饕餮','subtle')+button('enter-world','略過動畫，進入萬象國'),bind(){
+    const preface=text('週五放學，國二學生{name}在圖書館翻開一本《異聞錄》。書頁上的獸紋突然活了過來，饕餮張開大口，把{subject}連人帶書吞了下去！');
+    const spec={kind:'intro',kicker:'序章 · 饕餮與異聞錄',title:'饕餮張口，落入萬象國',body:'<div class="opening-preface" id="opening-preface">'+figure+'<div><p>'+esc(preface)+'</p><p>這場意外，將把你帶往神秘的萬象國。完成十關，找回十張故事書頁，才能開啟返家的門。</p></div></div><div class="opening-film" id="opening-film" data-opening-only hidden></div><p class="opening-caption" data-opening-only data-opening-caption role="status" aria-live="polite" hidden>'+esc(model.state.profile.name)+'翻開《異聞錄》……</p><div class="opening-timeline" data-opening-only hidden><input type="range" min="0" max="12000" step="100" value="0" aria-label="開場動畫進度" data-opening-seek><output data-opening-time>0 / 12秒</output></div><details class="opening-story-details" data-opening-only hidden><summary>閱讀完整開場故事與任務</summary><p class="prologue-story">'+esc(text(C.opening))+'</p><p>完成十關，找回十張故事書頁，才能開啟返家的門。共30道閱讀題，滿分1000 XP（經驗值）；開場不計分。</p></details>',footer:button('opening-start','播放開場動畫')+'<button type="button" class="button secondary" data-opening-only data-opening-toggle hidden>暫停動畫</button><button type="button" class="button subtle" data-opening-only data-opening-replay hidden>重播動畫</button>'+button('prologue-read','認識饕餮','subtle')+button('enter-world','略過動畫，進入萬象國'),bind(){
       const enter=()=>{model.startStory();clearModals();enterChapterMap();};
       const host=$('#opening-film');let film;
-      if(root.GameOpening&&host)film=root.GameOpening.mount(host,{name:model.state.profile.name,hero:root.GAME_CHARACTER_ASSETS?.[model.state.profile.gender]?.fullbody?.data,taotie:art?.data,world:root.GAME_MAP_ART?.scenes?.C02?.data,controls:$('#modal-root'),resume:spec.openingState,reduced:gentle||!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches,onComplete:enter});
-      if(film)modalCleanup=()=>{spec.openingState=film.snapshot();film.destroy();};
+      const start=()=>{
+        spec.started=true;$('#opening-preface').hidden=true;$('#opening-start').hidden=true;$$('[data-opening-only]').forEach(e=>e.hidden=false);
+        if(root.GameOpening&&host)film=root.GameOpening.mount(host,{name:model.state.profile.name,hero:root.GAME_CHARACTER_ASSETS?.[model.state.profile.gender]?.fullbody?.data,scaredHero:root.GAME_CHARACTER_ASSETS?.[model.state.profile.gender]?.scared?.data,taotie:art?.data,world:root.GAME_MAP_ART?.scenes?.C02?.data,controls:$('#modal-root'),resume:spec.openingState,reduced:gentle||!!root.matchMedia?.('(prefers-reduced-motion: reduce)').matches,onComplete:enter});
+        if(film)modalCleanup=()=>{spec.openingState=film.snapshot();film.destroy();};
+      };
+      on('#opening-start','click',start);if(spec.started)start();
       on('#prologue-read','click',()=>{film?.pause();reader(C.prologue,true);});on('#enter-world','click',enter);on('#prologue-skip','click',enter);
       on('.opening-story-details','toggle',e=>{if(e.target.open)film?.pause();});
     }};modal(spec);
   }
   function interact(kind){
     if(!canMove())return;
-    if(kind==='npc')npc();else if(kind==='book')atlas();else if(kind==='shop')battleShop();else if(kind==='portal')portal();else if(kind?.startsWith('creature:'))observeCreature(kind.slice(9));else if(kind==='east'||kind==='west'){if(model.collect(kind)){chime();world.pulse();toast('收集獎勵光點 · 墨幣＋1');}}
+    if(kind==='npc')npc();else if(kind==='book')atlas();else if(kind==='shop')battleShop();else if(kind==='portal')portal();else if(kind?.startsWith('creature:'))observeCreature(kind.slice(9));
   }
   function atlas(filter='current'){
     modal({kind:'atlas',title:'異境圖鑑',kicker:'圖鑑書台 · 在文字中認識萬象',body:()=>GameAtlas.markup(model,filter),footer:button('dialog-close','收起圖鑑，回到旅程','secondary'),bind(){

@@ -14,9 +14,10 @@
     const home={x:mobile?130:255,y:mobile?435:395};
     const jaw=ease(progress(t,1900,3300))*(1-ease(progress(t,6250,6800)));
     const phase=t<1900?'library':t<3500?'mouth':t<6250?'swallow':t<8500?'portal':'arrival';
-    const hero={x:mix(home.x,mouth.x,fly),y:mix(home.y,mouth.y,fly)-Math.sin(fly*Math.PI)*60,scale:mix(1,.015,Math.pow(fly,1.6)),angle:-Math.sin(fly*Math.PI)*27,opacity:t<6250?1:0};
+    const struggle=progress(t,2300,2800)*(1-progress(t,5800,6200));
+    const hero={x:mix(home.x,mouth.x,fly)+(reduced?0:Math.sin(t*.028)*3*struggle),y:mix(home.y,mouth.y,fly)-Math.sin(fly*Math.PI)*60,scale:mix(1,.015,Math.pow(fly,1.6)),angle:-Math.sin(fly*Math.PI)*27+(reduced?0:Math.sin(t*.014)*9*struggle),opacity:t<6250?1:0};
     if(reduced){hero.x=home.x;hero.y=home.y;hero.scale=1;hero.angle=0;hero.opacity=t<5000?1:0;}
-    return {t,phase,mobile,width:mobile?760:1000,height:mobile?650:620,monster,mouth,jaw,
+    return {t,phase,mobile,width:mobile?760:1000,height:mobile?650:620,monster,mouth,jaw,fear:progress(t,2100,2450),struggle:reduced?0:struggle,
       monsterOpacity:ease(progress(t,1100,1900)),hero,worldOpacity:ease(progress(t,7900,8500)),
       iris:progress(t,6800,7900),inkOpacity:1-ease(progress(t,8000,8750)),
       camera:reduced?1:1+.22*ease(progress(t,2200,3500))*(1-ease(progress(t,7900,8500))),
@@ -31,7 +32,7 @@
     return '你來到了萬象國。完成十關，找回十張故事書頁，才能開啟返家的門。';
   }
   function svg(options,mobile,id){
-    const f=sample(0,mobile),{width:w,height:h,monster:m}=f,hero=esc(options.hero),beast=esc(options.taotie),world=esc(options.world);
+    const f=sample(0,mobile),{width:w,height:h,monster:m}=f,hero=esc(options.hero),scared=esc(options.scaredHero||options.hero),beast=esc(options.taotie),world=esc(options.world);
     const shelves=[0,1,2].map(row=>`<g transform="translate(45 ${90+row*125})"><rect width="${w-90}" height="97" rx="3" fill="#b79b71"/>${Array.from({length:Math.floor((w-100)/31)},(_,i)=>`<rect x="${9+i*31}" y="${9+(i%3)*4}" width="${19+i%5}" height="${79-(i%3)*4}" rx="2" fill="${['#687b69','#997655','#baab83','#a1ab8f','#876b53'][i%5]}"/><path d="M${17+i*31} 24v48" stroke="#e5d9b6" opacity=".45"/>`).join('')}<path d="M0 100h${w-90}" stroke="#715b3e" stroke-width="10"/></g>`).join('');
     return `<svg class="opening-scene" viewBox="0 0 ${w} ${h}" role="img" aria-label="饕餮張嘴，把學生和書吸入口中，再轉場到萬象國的紙雕動畫" xmlns="http://www.w3.org/2000/svg"><defs>
       <linearGradient id="${id}-room" x2="0" y2="1"><stop stop-color="#e9dec0"/><stop offset="1" stop-color="#94896b"/></linearGradient>
@@ -51,7 +52,7 @@
           <g data-opening-part="jaw"><image href="${beast}" width="1199" height="1330" clip-path="url(#${id}-jaw)"/></g>
         </g>
         <g data-opening-part="wind" fill="none" stroke-linecap="round">${[0,1,2,3,4].map(i=>`<path d="M${f.hero.x-150} ${f.hero.y-80+i*43}Q${w/2} ${f.mouth.y+90-i*25} ${f.mouth.x-10} ${f.mouth.y+i*2}" stroke="${i%2?'#f7e5ad':'#eee9d1'}" stroke-width="${i%2?2:1}" stroke-dasharray="40 17 9 21"/>`).join('')}</g>
-        <g data-opening-part="hero"><image href="${hero}" x="-82" y="-153" width="164" height="306" preserveAspectRatio="xMidYMax meet"/></g>
+        <g data-opening-part="hero"><image data-opening-part="calm-hero" href="${hero}" x="-82" y="-153" width="164" height="306" preserveAspectRatio="xMidYMax meet"/><g data-opening-part="scared-hero"><image href="${scared}" x="-110" y="-165" width="220" height="330" preserveAspectRatio="xMidYMid meet"/><path d="M-95-113l-18-13m14 39-23-4m211-18 17-13" stroke="#f4e4aa" stroke-width="5" stroke-linecap="round"/><text x="-102" y="-145" fill="#fff0ba" stroke="#4c583d" stroke-width="1" font-size="35" font-weight="bold">！</text></g></g>
         <g data-opening-part="book"><ellipse rx="86" ry="75" fill="url(#${id}-glow)"/><path d="M-47-30Q-15-35 0-18Q15-35 47-30V30Q17 20 0 38Q-17 20-47 30Z" fill="#eee3bf" stroke="#a58a50" stroke-width="3"/><path d="M0-18v56M-36-15l24 3m-24 11 24 3m24-14 24-3M12 2l24-3" stroke="#967a4d" stroke-width="2"/></g>
       </g>
     </g>
@@ -74,7 +75,8 @@
       attr('camera','transform',`translate(${f.mouth.x} ${f.mouth.y}) scale(${f.camera}) translate(${-f.mouth.x} ${-f.mouth.y})`);
       attr('beast','opacity',f.monsterOpacity);attr('jaw','transform',`translate(0 ${f.jaw*76})`);attr('cavity','transform',`translate(725 354) scale(1 ${.12+f.jaw*1.38})`);
       attr('fangs','transform',`translate(0 ${-f.jaw*5})`);
-      attr('hero','transform',`translate(${f.hero.x} ${f.hero.y}) rotate(${f.hero.angle}) scale(${f.hero.scale})`);attr('hero','opacity',f.hero.opacity);
+      attr('hero','transform',`translate(${f.hero.x} ${f.hero.y}) rotate(${f.hero.angle}) scale(${f.hero.scale}) skewX(${Math.sin(elapsed*.009)*8*f.struggle}) scale(${1+.12*f.struggle} ${1-.08*f.struggle})`);attr('hero','opacity',f.hero.opacity);
+      attr('calm-hero','opacity',1-f.fear);attr('scared-hero','opacity',f.fear);
       const p=progress(elapsed,3500,6200),bookX=mix(f.mobile?233:350,f.mouth.x,ease(p)),bookY=mix(f.mobile?365:325,f.mouth.y,ease(p));
       attr('book','transform',`translate(${bookX} ${bookY}) rotate(${-10+35*p}) scale(${.62*(1-p)})`);attr('book','opacity',elapsed<6250?1:0);
       attr('wind','opacity',f.wind*.85);attr('wind','stroke-dashoffset',reduced?0:-elapsed*.065);

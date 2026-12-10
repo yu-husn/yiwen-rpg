@@ -212,9 +212,8 @@
       this.state.chapter++;this.state.position = null;const current=new Set(this.chapter.q);this.state.answered.push(...this.state.bankedAnswers.filter(id=>current.has(id)));this.state.bankedAnswers=this.state.bankedAnswers.filter(id=>!current.has(id));this.emit('chapter');
     }
     collect(key) {
-      const id = this.chapter.id + ':' + key;
-      if (!['east','west'].includes(key) || this.state.collected.includes(id)) return false;
-      this.state.collected.push(id); this.state.coins=Math.min(999,this.state.coins+1); this.emit('collect'); return true;
+      // Keep old saves readable; map pickups are retired and grant no new coins.
+      return false;
     }
     equip(id) { if (!this.rewardIds.includes(id)) return;const hp=this.battleHP; this.state.equipped = this.state.equipped === id ? null : id; this.state.focus = Math.min(this.maxFocus, this.state.focus);this.state.flags.combatHP=Math.min(this.battleMaxHP,hp); this.emit('equip'); }
     startStory(){if(this.state.prologueComplete)return;this.state.prologueComplete=true;this.emit('prologue');}

@@ -81,16 +81,6 @@
       s.entities=[{kind:'npc',x:npcX,y:npcY,radius:112,actor:mainActor},{kind:'book',x:430,y:490,radius:76},{kind:'shop',x:555,y:610,radius:83},{kind:'portal',x:1000,y:394,radius:85}];
       const companions={C05:[['blackdragon',770,315,155]],C07:[['donkey',820,593,145]],C08:[['snake',800,325,160],['dog',845,580,100]]};
       for(const [id,x,y,h] of companions[chapter.id]||[]){const actor=creature(id,x,y,h,'creature:'+id,'靠近觀察');s.entities.push({kind:actor.kind,x,y,radius:90,actor});}
-      for(const [kind,x,y] of [['west',260,391],['east',916,586]]){
-        if(state.collected.includes(chapter.id+':'+kind))continue;
-        const shade=s.add.ellipse(x+2,y+4,28,10,0x7d6234,.12).setDepth(y-1);
-        const halo=s.add.circle(x,y-18,25,0xf3d99a,.16).setStrokeStyle(1,0xe7c27b,.5).setDepth(y-1);
-        const label=s.add.text(x,y+15,'獎勵光點 +1',{fontFamily:'Microsoft JhengHei, sans-serif',fontSize:'16px',fontStyle:'bold',color:'#68512b',backgroundColor:'#fff6dfed',padding:{x:7,y:4}}).setOrigin(.5).setDepth(1090);
-        const g=s.add.star(x,y-18,4,6,17,0xd5b26c).setStrokeStyle(2,0xffedba).setDepth(y);g.kind=kind;g.paperShadow=shade;
-        g.paperHalo=halo;g.paperLabel=label;
-        s.entities.push({kind,x,y,radius:42,view:g});
-        if(!matchMedia('(prefers-reduced-motion: reduce)').matches)s.tweens.add({targets:g,y:y-25,duration:1800,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
-      }
       const playerArt=GameArt.playerTexture(person.gender);
       this.player=standee(state.position?.x||260,state.position?.y||570,person.gender,104,playerArt||{width:240,height:240});s.player=this.player;
       this.nameLabel=s.add.text(0,-116,person.name,{fontFamily:'Microsoft JhengHei, sans-serif',fontSize:'17px',fontStyle:'bold',color:'#3c503e',backgroundColor:'#fff6dfed',padding:{x:10,y:5}}).setOrigin(.5);this.player.add(this.nameLabel);
