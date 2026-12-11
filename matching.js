@@ -1,7 +1,7 @@
 (function(root){
   'use strict';
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function complete(q,pairs){return !!q.matching&&q.matching.parts.every(p=>q.matching.animals.some(a=>a.id===pairs?.[p.id]))&&new Set(Object.values(pairs||{})).size===q.matching.parts.length;}
+  function complete(q,pairs){return !!q.matching&&!!pairs&&typeof pairs==='object'&&!Array.isArray(pairs)&&Object.keys(pairs).length===q.matching.parts.length&&q.matching.parts.every(p=>Object.hasOwn(pairs,p.id)&&q.matching.animals.some(a=>a.id===pairs[p.id]))&&new Set(Object.values(pairs)).size===q.matching.parts.length;}
   function correct(q,pairs){return complete(q,pairs)&&q.matching.parts.every(p=>pairs[p.id]===p.animal);}
   function markup(q){
     const art=root.GAME_QUESTION_ART?.[q.id],cfg=q.matching,w=art?.width||1217,h=art?.height||1292;
