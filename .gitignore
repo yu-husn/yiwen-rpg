@@ -1,0 +1,11 @@
+/cloudflare-dist/
+/.cloudflare-stage-*/
+/.cloudflare-backup-*/
+/.cloudflare-build.lock
+/.wrangler/
+/node_modules/
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.log
